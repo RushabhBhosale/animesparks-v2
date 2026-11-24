@@ -13,7 +13,7 @@ import { characterPath, getRegistry, hubPath } from '../lib/characters/registry'
 import { familyPath, familySeries } from '../lib/characters/family';
 
 const characterRegistry = getRegistry();
-const staticPaths = ['/', '/blogs', '/blogs/es', '/my-anime-list', '/categories', '/trending', '/contact', '/about', '/privacy', '/sitemap'];
+const staticPaths = ['/', '/blogs', '/blogs/es', '/my-anime-list', '/categories', '/trending', '/contact', '/about', '/advertise', '/privacy', '/sitemap'];
 export const prerender = true;
 export const GET: APIRoute = async () => {
   const [{ sitemapArticles: articles, categories, primaryTags, english: englishCards, spanish: spanishCards }, tools] = await Promise.all([getBuildData(), getToolsBuildData()]);

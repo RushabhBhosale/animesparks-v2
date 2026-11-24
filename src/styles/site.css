@@ -1000,6 +1000,20 @@ body.menu-open { overflow: hidden; }
   padding: var(--sp-5);
   background: var(--surface);
 }
+.article-sidebar .article-partnership {
+  border: 0;
+  background: var(--accent);
+  color: #fff;
+}
+.article-partnership .kicker,
+.article-partnership h2,
+.article-partnership p,
+.article-partnership a { color: #fff; }
+.article-partnership .kicker { margin-bottom: var(--sp-2); }
+.article-partnership h2 { margin-bottom: var(--sp-2); }
+.article-partnership p { margin: 0 0 var(--sp-4); font-size: var(--text-sm); line-height: 1.55; }
+.article-partnership a { font-size: var(--text-sm); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.article-partnership a:hover { color: #fff; }
 .article-sidebar nav {
   display: flex;
   flex-direction: column;
@@ -1096,6 +1110,55 @@ body.menu-open { overflow: hidden; }
   line-height: 1.6;
   color: var(--ink-2);
 }
+
+/* Advertise with AnimeSparks */
+.advertise-hero h1 { max-width: 900px; }
+.advertise-hero p:not(.kicker) { max-width: 660px; }
+.advertise-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, .8fr);
+  gap: var(--sp-8) var(--sp-16);
+  align-items: start;
+  padding-top: var(--sp-16);
+  padding-bottom: var(--sp-16);
+}
+.advertise-intro h2 {
+  margin: 0 0 var(--sp-3);
+  font-family: var(--font-body);
+  font-size: clamp(30px, 4vw, 44px);
+  line-height: 1.1;
+  letter-spacing: -.04em;
+}
+.advertise-intro p,
+.advertise-contact p { margin: 0; color: var(--ink-2); line-height: 1.7; }
+.advertise-opportunities {
+  grid-row: span 2;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.advertise-opportunities li {
+  padding: var(--sp-4) 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  font-size: var(--text-lg);
+}
+.advertise-opportunities li:first-child { border-top: 1px solid var(--line); }
+.advertise-contact {
+  align-self: end;
+  padding: var(--sp-6);
+  background: var(--surface);
+}
+.advertise-email {
+  display: inline-block;
+  margin-top: var(--sp-4);
+  color: var(--accent-2);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.advertise-email:hover { color: var(--ink); }
 
 /* ── Listing layout ────────────────────────────────────────── */
 .listing-layout {
@@ -1410,6 +1473,8 @@ body.menu-open { overflow: hidden; }
   .about-section { grid-template-columns: 1fr; padding: 60px 0; }
   .contact-grid, .value-grid { grid-template-columns: 1fr; }
   .contact-detail { grid-template-columns: 1fr; }
+  .advertise-content { grid-template-columns: 1fr; gap: var(--sp-6); padding-top: var(--sp-10); padding-bottom: var(--sp-10); }
+  .advertise-opportunities { grid-row: auto; }
   .sitemap-grid { grid-template-columns: 1fr; }
 }
 

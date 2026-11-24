@@ -10,7 +10,7 @@ import { hasMoviePage } from '../lib/tools/movies';
 import { getRecLandingPages } from '../lib/tools/rec-landings';
 export const prerender = true;
 const { categories, sitemapArticles: articles } = await getBuildData();
-const core = [['Home', '/'], ['Blogs', '/blogs'], ['Spanish Blogs', '/blogs/es'], ['My Anime List', '/my-anime-list'], ['Categories', '/categories'], ['Trending', '/trending'], ['Anime Tools', '/tools'], ['About', '/about'], ['Contact', '/contact'], ['Privacy', '/privacy']];
+const core = [['Home', '/'], ['Blogs', '/blogs'], ['Spanish Blogs', '/blogs/es'], ['My Anime List', '/my-anime-list'], ['Categories', '/categories'], ['Trending', '/trending'], ['Anime Tools', '/tools'], ['About', '/about'], ['Contact', '/contact'], ['Advertise', '/advertise'], ['Privacy', '/privacy']];
 const english = articles.filter(article => article.language === 'en');
 const spanish = articles.filter(article => article.language === 'es');
 const [{ franchises }, extras] = await Promise.all([getToolsBuildData(), getBuildData().then(data => getToolsExtras(data.english))]);

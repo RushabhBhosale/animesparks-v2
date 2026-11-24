@@ -276,6 +276,15 @@ const locale = getUiCopy(article.language);
 
       <!-- Sidebar on Desktop (TOC + Author Bio) -->
       <aside class="article-sidebar">
+        <section class="article-partnership" aria-labelledby="article-partnership-heading">
+          <p class="kicker">{es ? 'Colaboraciones' : 'Partnerships'}</p>
+          <h2 id="article-partnership-heading">{es ? 'Conecta con fans del anime.' : 'Reach anime fans.'}</h2>
+          <p>{es ? '¿Tienes una propuesta de marca o una idea editorial? Escríbenos.' : 'Have a brand or editorial idea? Let’s talk.'}</p>
+          <a href="mailto:animesparks7@gmail.com?subject=AnimeSparks%20partnership%20inquiry">
+            {es ? 'Escríbenos' : 'Email us'} <span aria-hidden="true">↗</span>
+          </a>
+        </section>
+
         {toc.length >= 2 && (
           <nav aria-label={locale.contents}>
             <p class="kicker">{locale.contents}</p>

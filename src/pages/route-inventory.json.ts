@@ -13,7 +13,7 @@ export const GET: APIRoute = async () => {
   const { filler, source } = await getToolsExtras(english);
   const paths = [
     '/', '/blogs', '/blogs/es', '/my-anime-list', '/categories', '/trending',
-    '/contact', '/about', '/privacy', '/sitemap',
+    '/contact', '/about', '/advertise', '/privacy', '/sitemap',
     ...categories.map(category => `/categories/${category.slug}`),
     ...articlePages.map(article => `${article.language === 'es' ? '/es' : ''}/blog/${article.slug}`),
     ...tags.map(tag => `/tags/${encodeURIComponent(tag)}`),

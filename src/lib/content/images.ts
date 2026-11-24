@@ -8,7 +8,7 @@ export function r2ImageUrl(image?: ContentImage | PortableBlock): string | undef
 
 export function r2ImageDimensions(image?: ContentImage | PortableBlock): { width: number; height: number } | undefined {
   const key = image?.asset?.r2Key;
-  if (!key?.startsWith('sanity/')) return undefined;
+  if (!key) return undefined;
   const match = key.match(/-(\d{2,5})x(\d{2,5})\.[a-z0-9]+$/i);
   if (!match) return undefined;
   const width = Number(match[1]);

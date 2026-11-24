@@ -1,0 +1,48 @@
+---
+export const prerender = true;
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { SITE, homeImage } from '../lib/content/seo';
+
+const email = 'animesparks7@gmail.com';
+const mailto = `mailto:${email}?subject=AnimeSparks%20partnership%20inquiry`;
+const opportunities = [
+  'Sponsored anime articles',
+  'Guest contributions',
+  'Banner advertising',
+  'Brand collaborations',
+];
+---
+
+<SiteLayout
+  title="Advertise With Us | AnimeSparks"
+  socialTitle="Partner With AnimeSparks"
+  description="Partner with AnimeSparks through sponsored anime articles, guest contributions, banner advertising, and brand collaborations."
+  canonical={`${SITE}/advertise`}
+  image={homeImage}
+>
+  <main class="advertise-page">
+    <header class="page-hero advertise-hero">
+      <div class="shell">
+        <p class="kicker red">Partnerships</p>
+        <h1>Reach the anime community<span class="text-accent">.</span></h1>
+        <p>Connect your brand or story with anime and manga fans through a thoughtful collaboration with AnimeSparks.</p>
+      </div>
+    </header>
+
+    <section class="shell advertise-content" aria-labelledby="advertise-opportunities-heading">
+      <div class="advertise-intro">
+        <h2 id="advertise-opportunities-heading">Let’s work together<span class="text-accent">.</span></h2>
+        <p>We’re open to relevant ideas that fit our readers and the anime community.</p>
+      </div>
+
+      <ul class="advertise-opportunities">
+        {opportunities.map(opportunity => <li>{opportunity}</li>)}
+      </ul>
+
+      <div class="advertise-contact">
+        <p>Have an idea in mind? Tell us a little about it and we’ll get back to you.</p>
+        <a class="advertise-email" href={mailto}>Email us at {email}<span aria-hidden="true"> ↗</span></a>
+      </div>
+    </section>
+  </main>
+</SiteLayout>
