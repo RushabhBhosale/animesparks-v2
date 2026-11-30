@@ -12,8 +12,6 @@ const description = INTRO_OFFER_ENABLED
   : 'Publish your guest post on AnimeSparks from $20. Explore sponsored articles, anime guest posting, brand collaborations and advertising opportunities.';
 const mailto = `mailto:${CONTACT_EMAIL}?subject=AnimeSparks%20advertising%20inquiry`;
 const turnstileSiteKey = (import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '').trim();
-const adsId = (import.meta.env.PUBLIC_GOOGLE_ADS_ID || '').trim();
-const adsLeadLabel = (import.meta.env.PUBLIC_GOOGLE_ADS_LEAD_LABEL || '').trim();
 
 const stats = [
   { value: SEARCH_STATS.impressions28d, label: 'Google Search impressions in 28 days', note: SEARCH_STATS.impressions28dRange },
@@ -126,7 +124,7 @@ const jsonLd = [
   jsonLd={jsonLd}
   adsDisabled
 >
-  <main class="adv" id="advertise" data-ads-id={adsId} data-ads-label={adsLeadLabel} data-turnstile={turnstileSiteKey}>
+  <main class="adv" id="advertise" data-turnstile={turnstileSiteKey}>
     <section class="adv-hero" aria-labelledby="adv-title">
       <div class="shell adv-hero__grid">
         <div class="adv-hero__copy">
@@ -324,7 +322,7 @@ const jsonLd = [
           </div>
           {turnstileSiteKey && <div class="adv-field adv-field--full"><div id="adv-turnstile" class="adv-turnstile"></div><p class="adv-error" id="adv-turnstile-error" hidden></p></div>}
           <div class="adv-field adv-field--full adv-submit">
-            <button type="submit" class="adv-btn adv-btn--primary" id="adv-submit">Send Inquiry</button>
+            <button type="button" class="adv-btn adv-btn--primary" id="adv-submit">Send Inquiry</button>
             <p class="adv-status" id="adv-status" role="status" aria-live="polite"></p>
           </div>
         </form>
@@ -358,8 +356,6 @@ const jsonLd = [
   const select = document.getElementById('adv-service') as HTMLSelectElement;
   const submit = document.getElementById('adv-submit') as HTMLButtonElement;
   const status = document.getElementById('adv-status') as HTMLElement;
-  const adsId = root.dataset.adsId || '';
-  const adsLabel = root.dataset.adsLabel || '';
   const siteKey = root.dataset.turnstile || '';
   const ATTRIBUTION_KEYS = ['gclid', 'gbraid', 'wbraid', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
   const STORE = 'animesparks:advertise-attribution';
@@ -370,7 +366,6 @@ const jsonLd = [
     if (typeof gtag === 'function') gtag('event', name, { page_location: location.origin + location.pathname, ...params });
   };
   const gtag = (window as unknown as { gtag?: Gtag }).gtag;
-  if (adsId && typeof gtag === 'function') gtag('config', adsId);
   track('advertise_page_view');
 
   // Campaign attribution: keep the first-touch values for this session, refresh when new ones arrive.
@@ -466,8 +461,10 @@ const jsonLd = [
   let sent = false;
   const setStatus = (message: string, kind: 'info' | 'error' | 'success') => { status.textContent = message; status.dataset.kind = kind; };
 
-  form.addEventListener('submit', async event => {
-    event.preventDefault();
+  // The form is sent with a plain button instead of a native submit. GA4 Enhanced Measurement
+  // turns native form submissions into automatic form_submit events, and form_submit is the
+  // Google Ads lead conversion, so a native submit would count failed or invalid attempts too.
+  const send = async () => {
     if (sending || sent) return;
     if (!validate()) { setStatus('Please fix the highlighted fields.', 'error'); return; }
     let turnstileToken = '';
@@ -503,9 +500,11 @@ const jsonLd = [
       if (!alreadyCounted && !result.duplicate) {
         const value = typeof result.value === 'number' ? result.value : undefined;
         track('generate_lead', { service: payload.service, currency: 'USD', value, lead_id: result.id });
+        // Google Ads lead conversion (AW-10867166471 is linked to the site's Google tag and
+        // converts on form_submit). transaction_id lets Google Ads drop any repeat for the same inquiry.
         const gtagFn = (window as unknown as { gtag?: Gtag }).gtag;
-        if (adsId && adsLabel && typeof gtagFn === 'function') {
-          gtagFn('event', 'conversion', { send_to: `${adsId}/${adsLabel}`, value, currency: 'USD', transaction_id: result.id });
+        if (typeof gtagFn === 'function') {
+          gtagFn('event', 'form_submit', { form_id: 'advertise_inquiry', form_name: 'advertise_inquiry', service: payload.service, value, currency: 'USD', transaction_id: result.id });
         }
       }
       form.reset();
@@ -517,7 +516,14 @@ const jsonLd = [
       sending = false;
       if (!sent) { submit.disabled = false; submit.textContent = 'Send Inquiry'; }
     }
+  };
+  submit.addEventListener('click', () => { void send(); });
+  // Enter in a single-line field sends the form, as a native submit would.
+  form.addEventListener('keydown', event => {
+    const target = event.target as HTMLElement;
+    if (event.key === 'Enter' && !event.isComposing && (target.tagName === 'INPUT' || target.tagName === 'SELECT')) { event.preventDefault(); void send(); }
   });
+  form.addEventListener('submit', event => event.preventDefault());
   // A changed form after an error is a new attempt only if the visitor edits it; keep the same ID for plain retries.
   form.addEventListener('input', () => { if (sent) { sent = false; submissionId = crypto.randomUUID(); submit.disabled = false; submit.textContent = 'Send Inquiry'; } });
 </script>
