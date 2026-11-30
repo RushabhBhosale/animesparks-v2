@@ -17,7 +17,7 @@ const adsLeadLabel = (import.meta.env.PUBLIC_GOOGLE_ADS_LEAD_LABEL || '').trim()
 
 const stats = [
   { value: SEARCH_STATS.impressions28d, label: 'Google Search impressions in 28 days', note: SEARCH_STATS.impressions28dRange },
-  { value: SEARCH_STATS.impressionsYtd, label: 'Google Search impressions this year', note: SEARCH_STATS.impressionsYtdRange },
+  { value: SEARCH_STATS.clicksYtd, label: 'Clicks from Google Search this year', note: SEARCH_STATS.clicksYtdRange },
   { value: SEARCH_STATS.countries, label: 'Countries with 1,000+ search impressions', note: `Led by ${SEARCH_STATS.topMarkets}` },
   { value: SEARCH_STATS.pagesInSearch, label: 'Pages appearing in Google Search', note: 'Anime, manga and entertainment coverage in English and Spanish' },
 ];
@@ -46,7 +46,7 @@ const plans = [
 
 const benefits = [
   ['Dedicated anime and manga readership', 'Every article on AnimeSparks is about anime, manga or the culture around them, so your placement sits next to content your audience already reads.'],
-  ['Growing organic search presence', `AnimeSparks appeared in Google Search ${SEARCH_STATS.impressionsYtd} times between ${SEARCH_STATS.impressionsYtdRange}, and that number has been rising month on month.`],
+  ['Growing organic search presence', `AnimeSparks appeared in Google Search results ${SEARCH_STATS.impressions28d} times in 28 days (${SEARCH_STATS.impressions28dRange}), and search visibility has been rising month on month.`],
   ['International audience', `Searchers find AnimeSparks from ${SEARCH_STATS.countries} countries, led by ${SEARCH_STATS.topMarkets}.`],
   ['Affordable advertising opportunities', `Guest posts start at ${fromPrice}, with clear prices and no hidden fees.`],
   ['Relevant, contextual placement', 'Links and mentions are placed where they genuinely fit the article, which is better for readers and for your brand.'],
@@ -174,7 +174,7 @@ const jsonLd = [
             </li>
           ))}
         </ul>
-        <p class="adv-fineprint">Source: {SEARCH_STATS.source}. Impressions count how often AnimeSparks appeared in Google Search results. They are not website visits or unique visitors.</p>
+        <p class="adv-fineprint">Source: {SEARCH_STATS.source}. Impressions count how often AnimeSparks appeared in Google Search results; clicks count visits from those results. Neither includes visitors from other sources.</p>
       </div>
     </section>
 

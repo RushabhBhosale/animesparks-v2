@@ -42,8 +42,8 @@ export const ATTRIBUTION_KEYS = ['gclid', 'gbraid', 'wbraid', 'utm_source', 'utm
 export const SEARCH_STATS = {
   impressions28d: '900,000+',
   impressions28dRange: '1 – 28 November 2026',
-  impressionsYtd: '2.2M+',
-  impressionsYtdRange: '1 January – 21 November 2026',
+  clicksYtd: '5,400+',
+  clicksYtdRange: '1 January – 21 November 2026',
   countries: '111',
   topMarkets: 'United States, India, the Philippines, the United Kingdom and Canada',
   pagesInSearch: '870+',
