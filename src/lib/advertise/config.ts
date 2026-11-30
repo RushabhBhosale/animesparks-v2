@@ -35,13 +35,13 @@ export const serviceByValue = (value: string) => ADVERTISE_SERVICES.find(service
 export const ATTRIBUTION_KEYS = ['gclid', 'gbraid', 'wbraid', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'] as const;
 
 /**
- * Verified figures from the Google Search Console export (web search) of
- * 24 November 2026. Impressions count appearances in Google results, not visits.
+ * Verified figures from Google Search Console (web search): the 28-day figure is the
+ * Performance report read on 30 November 2026 (904K), the rest the export of 24 November 2026. Impressions count appearances in Google results, not visits.
  * Update these values and dates together when refreshing the page.
  */
 export const SEARCH_STATS = {
-  impressions28d: '822,000+',
-  impressions28dRange: '25 October – 21 November 2026',
+  impressions28d: '900,000+',
+  impressions28dRange: '1 – 28 November 2026',
   impressionsYtd: '2.2M+',
   impressionsYtdRange: '1 January – 21 November 2026',
   countries: '111',
