@@ -88,8 +88,6 @@ const safeJson = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003
       else window.addEventListener('load', schedule, { once: true });
     })();
   </script>}
-  {/* Third-party script requested by the owner; production host only, like analytics. */}
-  {!testHost && <script is:inline data-cfasync="false" src="//d7oc8z3lu6svo.cloudfront.net/?lzcod=1736595"></script>}
   <meta property="og:title" content={socialTitle} />
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonical} />
