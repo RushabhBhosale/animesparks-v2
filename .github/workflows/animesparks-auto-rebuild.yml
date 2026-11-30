@@ -79,6 +79,11 @@ jobs:
           MONGODB_DB_NAME: animesparks
           ADMIN_WRITES_ENABLED: ${{ vars.ADMIN_WRITES_ENABLED }}
           PUBLIC_DEPLOY_TARGET: production
+          # /advertise build-time settings (repository variables; empty = feature off / default).
+          PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.PUBLIC_TURNSTILE_SITE_KEY }}
+          PUBLIC_GOOGLE_ADS_ID: ${{ vars.PUBLIC_GOOGLE_ADS_ID }}
+          PUBLIC_GOOGLE_ADS_LEAD_LABEL: ${{ vars.PUBLIC_GOOGLE_ADS_LEAD_LABEL }}
+          PUBLIC_ADVERTISE_INTRO_OFFER: ${{ vars.PUBLIC_ADVERTISE_INTRO_OFFER }}
         run: |
           # A publisher may update MongoDB while Astro is building. Restart with
           # a fresh fingerprint instead of disabling production integrity checks.

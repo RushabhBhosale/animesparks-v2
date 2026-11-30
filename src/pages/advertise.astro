@@ -2,47 +2,693 @@
 export const prerender = true;
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { SITE, homeImage } from '../lib/content/seo';
+import { ADVERTISE_SERVICES, CONTACT_EMAIL, INTRO_OFFER_ENABLED, SEARCH_STATS } from '../lib/advertise/config';
 
-const email = 'animesparks7@gmail.com';
-const mailto = `mailto:${email}?subject=AnimeSparks%20partnership%20inquiry`;
+const canonical = `${SITE}/advertise`;
+const fromPrice = INTRO_OFFER_ENABLED ? '$10' : '$20';
+const title = `Advertise With AnimeSparks | Anime Guest Posts From ${fromPrice}`;
+const description = INTRO_OFFER_ENABLED
+  ? 'Publish your guest post on AnimeSparks from just $10. Explore sponsored articles, anime guest posting, brand collaborations and advertising opportunities.'
+  : 'Publish your guest post on AnimeSparks from $20. Explore sponsored articles, anime guest posting, brand collaborations and advertising opportunities.';
+const mailto = `mailto:${CONTACT_EMAIL}?subject=AnimeSparks%20advertising%20inquiry`;
+const turnstileSiteKey = (import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '').trim();
+const adsId = (import.meta.env.PUBLIC_GOOGLE_ADS_ID || '').trim();
+const adsLeadLabel = (import.meta.env.PUBLIC_GOOGLE_ADS_LEAD_LABEL || '').trim();
+
+const stats = [
+  { value: SEARCH_STATS.impressions28d, label: 'Google Search impressions in 28 days', note: SEARCH_STATS.impressions28dRange },
+  { value: SEARCH_STATS.impressionsYtd, label: 'Google Search impressions this year', note: SEARCH_STATS.impressionsYtdRange },
+  { value: SEARCH_STATS.countries, label: 'Countries with 1,000+ search impressions', note: `Led by ${SEARCH_STATS.topMarkets}` },
+  { value: SEARCH_STATS.pagesInSearch, label: 'Pages appearing in Google Search', note: 'Anime, manga and entertainment coverage in English and Spanish' },
+];
+
 const opportunities = [
-  'Sponsored anime articles',
-  'Guest contributions',
-  'Banner advertising',
-  'Brand collaborations',
+  { id: 'guest', title: 'Guest Posting', mark: '01', body: 'Publish your original content on AnimeSparks and introduce your brand to a relevant anime and entertainment audience.', service: 'standard-guest-post', cta: 'Submit a guest post' },
+  { id: 'sponsored', title: 'Sponsored Articles', mark: '02', body: 'Let us create and publish an editorial-style article featuring your brand, product, website or service.', service: 'sponsored-article', cta: 'Request a sponsored article' },
+  { id: 'brand', title: 'Brand Collaborations', mark: '03', body: 'Partner with AnimeSparks through creative campaigns, product features and relevant promotional opportunities.', service: 'brand-collaboration', cta: 'Discuss a collaboration' },
+  { id: 'banner', title: 'Banner Advertising', mark: '04', body: 'Contact us to discuss advertising placements and promotional opportunities across the website. Placements are agreed case by case.', service: 'banner-advertising', cta: 'Ask about placements' },
+];
+
+const plans = [
+  ...(INTRO_OFFER_ENABLED ? [{
+    name: 'Introductory Guest Post', price: 10, service: 'intro-guest-post', cta: 'Claim Introductory Offer', featured: true, badge: 'First 10 customers',
+    features: ['Available to first-time customers', 'Limited to the first 10 customers', 'You provide the article', 'Editorial quality review', 'Relevant sponsored links', 'Published on AnimeSparks', 'No recurring charges'],
+  }] : []),
+  {
+    name: 'Standard Guest Post', price: 20, service: 'standard-guest-post', cta: 'Submit Guest Post', featured: !INTRO_OFFER_ENABLED, badge: !INTRO_OFFER_ENABLED ? 'Most popular' : '',
+    features: ['You provide the article', 'Editorial quality review', 'Relevant sponsored links', 'Published on AnimeSparks', 'Suitable for agencies and repeat customers'],
+  },
+  {
+    name: 'Sponsored Article', price: 30, service: 'sponsored-article', cta: 'Request Sponsored Article', featured: false, badge: '',
+    features: ['Content written by AnimeSparks', 'Topic research and article formatting', 'Relevant brand or product placement', 'Editorial review and publication'],
+  },
+];
+
+const benefits = [
+  ['Dedicated anime and manga readership', 'Every article on AnimeSparks is about anime, manga or the culture around them, so your placement sits next to content your audience already reads.'],
+  ['Growing organic search presence', `AnimeSparks appeared in Google Search ${SEARCH_STATS.impressionsYtd} times between ${SEARCH_STATS.impressionsYtdRange}, and that number has been rising month on month.`],
+  ['International audience', `Searchers find AnimeSparks from ${SEARCH_STATS.countries} countries, led by ${SEARCH_STATS.topMarkets}.`],
+  ['Affordable advertising opportunities', `Guest posts start at ${fromPrice}, with clear prices and no hidden fees.`],
+  ['Relevant, contextual placement', 'Links and mentions are placed where they genuinely fit the article, which is better for readers and for your brand.'],
+  ['Direct communication, no agency commission', 'You deal with the AnimeSparks editorial team directly, from first message to published URL.'],
+];
+
+const categories = ['Anime', 'Manga', 'Gaming', 'Japanese culture', 'Entertainment', 'Streaming platforms', 'Anime merchandise', 'Collectibles', 'Relevant technology'];
+const notAccepted = ['Gambling or betting', 'Illegal or pirated streaming', 'Deceptive financial schemes', 'Explicit adult content', 'Malicious or deceptive websites', 'Unrelated spam content'];
+
+const steps = [
+  ['Submit your inquiry', 'Tell us about your website, article or promotional requirements.'],
+  ['Receive confirmation', 'We review your requirements and confirm pricing and suitability.'],
+  ['Content and payment', 'Share your article or discuss content creation, then complete the agreed payment.'],
+  ['Get published', 'Your approved article is published on AnimeSparks and we share the live URL with you.'],
+];
+
+const faqs = [
+  ['How much does a guest post cost?', INTRO_OFFER_ENABLED
+    ? 'First-time customers can publish an approved guest post for $10 under our introductory offer. Standard guest posts cost $20.'
+    : 'Standard guest posts cost $20. Sponsored articles written by AnimeSparks start at $30.'],
+  ['Can you write the article for me?', 'Yes. Sponsored article creation starts at $30.'],
+  ['What topics do you accept?', 'We primarily accept anime, manga, gaming, entertainment, Japanese culture and other relevant topics.'],
+  ['Can SEO agencies place bulk orders?', 'Yes. Contact us to discuss bulk pricing and ongoing publishing requirements.'],
+  ['How long does publication take?', 'Publication timelines are confirmed after reviewing the content and requirements.'],
+  ['Are backlinks included?', 'Relevant links can be included within approved articles. Paid links are appropriately marked as sponsored in accordance with search engine guidelines.'],
+  ['Is Google indexing guaranteed?', 'No. Search engine indexing and ranking decisions are outside our control.'],
+  ['What payment methods do you accept?', 'Contact us to discuss available payment options.'],
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: title,
+    description,
+    url: canonical,
+    publisher: { '@type': 'Organization', name: 'AnimeSparks', url: SITE, email: CONTACT_EMAIL },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: 'Anime guest posting and sponsored articles',
+    serviceType: 'Guest posting and sponsored content',
+    provider: { '@type': 'Organization', name: 'AnimeSparks', url: SITE },
+    areaServed: 'Worldwide',
+    url: canonical,
+    hasOfferCatalog: {
+      '@type': 'OfferCatalog',
+      name: 'AnimeSparks advertising options',
+      itemListElement: plans.map(plan => ({
+        '@type': 'Offer', name: plan.name, price: plan.price.toFixed(2), priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: canonical,
+      })),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map(([question, answer]) => ({ '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer } })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/` },
+      { '@type': 'ListItem', position: 2, name: 'Advertise', item: canonical },
+    ],
+  },
 ];
 ---
 
 <SiteLayout
-  title="Advertise With Us | AnimeSparks"
-  socialTitle="Partner With AnimeSparks"
-  description="Partner with AnimeSparks through sponsored anime articles, guest contributions, banner advertising, and brand collaborations."
-  canonical={`${SITE}/advertise`}
+  title={title}
+  socialTitle="Advertise With AnimeSparks: Guest Posts and Sponsored Articles"
+  description={description}
+  canonical={canonical}
   image={homeImage}
+  jsonLd={jsonLd}
+  adsDisabled
 >
-  <main class="advertise-page">
-    <header class="page-hero advertise-hero">
+  <main class="adv" id="advertise" data-ads-id={adsId} data-ads-label={adsLeadLabel} data-turnstile={turnstileSiteKey}>
+    <section class="adv-hero" aria-labelledby="adv-title">
+      <div class="shell adv-hero__grid">
+        <div class="adv-hero__copy">
+          <p class="kicker red">Advertise with AnimeSparks</p>
+          <h1 id="adv-title">Get Your Brand in Front of Anime Fans<span class="red">.</span></h1>
+          <p class="adv-lede">Connect with an anime-focused audience through guest posts, sponsored articles and brand collaborations on AnimeSparks.</p>
+          <div class="adv-actions">
+            <a class="adv-btn adv-btn--primary" href="#inquiry" data-cta="hero_primary" data-service={INTRO_OFFER_ENABLED ? 'intro-guest-post' : 'standard-guest-post'}>Submit Your Guest Post</a>
+            <a class="adv-btn adv-btn--ghost" href="#opportunities" data-cta="hero_secondary">Explore Advertising Options</a>
+          </div>
+          <p class="adv-support">Affordable pricing. Relevant audiences. Quality content.</p>
+        </div>
+        <aside class="adv-offer" aria-label={INTRO_OFFER_ENABLED ? 'Introductory offer' : 'Guest post pricing'}>
+          <span class="adv-offer__kanji" aria-hidden="true">広告</span>
+          {INTRO_OFFER_ENABLED ? (
+            <>
+              <p class="adv-offer__label">Introductory offer</p>
+              <p class="adv-offer__title">Publish Your First Guest Post for Just <strong>$10</strong></p>
+              <p class="adv-offer__regular">Regular price: <s>$20</s></p>
+              <p class="adv-offer__note">For first-time customers. Limited to the first 10 customers.</p>
+            </>
+          ) : (
+            <>
+              <p class="adv-offer__label">Guest posts</p>
+              <p class="adv-offer__title">Publish Your Guest Post From <strong>$20</strong></p>
+              <p class="adv-offer__note">Sponsored articles written by our team from $30.</p>
+            </>
+          )}
+        </aside>
+      </div>
+    </section>
+
+    <section class="adv-section adv-stats" aria-labelledby="adv-stats-title">
       <div class="shell">
-        <p class="kicker red">Partnerships</p>
-        <h1>Reach the anime community<span class="text-accent">.</span></h1>
-        <p>Connect your brand or story with anime and manga fans through a thoughtful collaboration with AnimeSparks.</p>
+        <div class="adv-head">
+          <p class="kicker">Reach</p>
+          <h2 id="adv-stats-title">Search visibility you can verify</h2>
+        </div>
+        <ul class="adv-stats__grid">
+          {stats.map(stat => (
+            <li>
+              <span class="adv-stats__value">{stat.value}</span>
+              <span class="adv-stats__label">{stat.label}</span>
+              <span class="adv-stats__note">{stat.note}</span>
+            </li>
+          ))}
+        </ul>
+        <p class="adv-fineprint">Source: {SEARCH_STATS.source}. Impressions count how often AnimeSparks appeared in Google Search results. They are not website visits or unique visitors.</p>
       </div>
-    </header>
+    </section>
 
-    <section class="shell advertise-content" aria-labelledby="advertise-opportunities-heading">
-      <div class="advertise-intro">
-        <h2 id="advertise-opportunities-heading">Let’s work together<span class="text-accent">.</span></h2>
-        <p>We’re open to relevant ideas that fit our readers and the anime community.</p>
+    <section class="adv-section" id="opportunities" aria-labelledby="adv-opps-title">
+      <div class="shell">
+        <div class="adv-head">
+          <p class="kicker">Opportunities</p>
+          <h2 id="adv-opps-title">Ways to work with AnimeSparks</h2>
+        </div>
+        <div class="adv-opps">
+          {opportunities.map(item => (
+            <article class="adv-opp" aria-labelledby={`adv-opp-${item.id}`}>
+              <span class="adv-opp__mark" aria-hidden="true">{item.mark}</span>
+              <h3 id={`adv-opp-${item.id}`}>{item.title}</h3>
+              <p>{item.body}</p>
+              <a href="#inquiry" class="adv-link" data-cta={`opportunity_${item.id}`} data-service={item.service}>{item.cta} <span aria-hidden="true">→</span></a>
+            </article>
+          ))}
+        </div>
       </div>
+    </section>
 
-      <ul class="advertise-opportunities">
-        {opportunities.map(opportunity => <li>{opportunity}</li>)}
-      </ul>
+    <section class="adv-section adv-pricing" id="pricing" aria-labelledby="adv-pricing-title">
+      <div class="shell">
+        <div class="adv-head">
+          <p class="kicker">Pricing</p>
+          <h2 id="adv-pricing-title">Transparent pricing</h2>
+        </div>
+        <div class:list={['adv-plans', plans.length === 2 && 'adv-plans--two']}>
+          {plans.map(plan => (
+            <article class:list={['adv-plan', plan.featured && 'adv-plan--featured']} aria-labelledby={`plan-${plan.service}`}>
+              {plan.badge && <p class="adv-plan__badge">{plan.badge}</p>}
+              <h3 id={`plan-${plan.service}`}>{plan.name}</h3>
+              <p class="adv-plan__price"><span class="adv-plan__currency">$</span>{plan.price}<span class="adv-plan__unit">USD</span></p>
+              <ul>
+                {plan.features.map(feature => <li>{feature}</li>)}
+              </ul>
+              <a href="#inquiry" class:list={['adv-btn', plan.featured ? 'adv-btn--primary' : 'adv-btn--ghost']} data-cta={`pricing_${plan.service}`} data-service={plan.service} data-pricing>{plan.cta}</a>
+            </article>
+          ))}
+        </div>
+        <p class="adv-fineprint">All submissions are subject to editorial approval. Prices are in USD. Custom requirements and bulk orders can be discussed separately.</p>
+      </div>
+    </section>
 
-      <div class="advertise-contact">
-        <p>Have an idea in mind? Tell us a little about it and we’ll get back to you.</p>
-        <a class="advertise-email" href={mailto}>Email us at {email}<span aria-hidden="true"> ↗</span></a>
+    <section class="adv-section" aria-labelledby="adv-why-title">
+      <div class="shell adv-why">
+        <div class="adv-head">
+          <p class="kicker">Why AnimeSparks</p>
+          <h2 id="adv-why-title">A Relevant Audience for Your Brand</h2>
+        </div>
+        <dl class="adv-benefits">
+          {benefits.map(([term, detail]) => (
+            <div>
+              <dt>{term}</dt>
+              <dd>{detail}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+
+    <section class="adv-section adv-topics" aria-labelledby="adv-topics-title">
+      <div class="shell adv-topics__grid">
+        <div>
+          <p class="kicker">Accepted content</p>
+          <h2 id="adv-topics-title">Topics we publish</h2>
+          <ul class="adv-badges" aria-label="Accepted categories">
+            {categories.map(category => <li>{category}</li>)}
+          </ul>
+          <p class="adv-muted">Other relevant topics can be considered on request.</p>
+        </div>
+        <div class="adv-refuse">
+          <h3>We do not accept</h3>
+          <ul>
+            {notAccepted.map(item => <li>{item}</li>)}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="adv-section" aria-labelledby="adv-steps-title">
+      <div class="shell">
+        <div class="adv-head">
+          <p class="kicker">Process</p>
+          <h2 id="adv-steps-title">How it works</h2>
+        </div>
+        <ol class="adv-steps">
+          {steps.map(([heading, body], index) => (
+            <li>
+              <span class="adv-steps__num" aria-hidden="true">{index + 1}</span>
+              <h3>{heading}</h3>
+              <p>{body}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <section class="adv-section adv-form-section" id="inquiry" aria-labelledby="adv-form-title" tabindex="-1">
+      <div class="shell adv-form-grid">
+        <div class="adv-form-intro">
+          <p class="kicker red">Get started</p>
+          <h2 id="adv-form-title">Let's Work Together</h2>
+          <p>Tell us about your requirements, and we'll get back to you to discuss the next steps.</p>
+          <p class="adv-email-line">Prefer email? <a href={mailto} data-email-link>{CONTACT_EMAIL}</a></p>
+          <p class="adv-privacy" id="adv-privacy">
+            <strong>How we use your details.</strong> We use the information you send only to reply to your inquiry and arrange the work you ask about. We do not sell it, share it with third parties for marketing, or add you to a mailing list. Ask us at {CONTACT_EMAIL} and we will delete your inquiry. See our <a href="/privacy">privacy policy</a>.
+          </p>
+        </div>
+
+        <form class="adv-form" id="adv-form" novalidate aria-describedby="adv-privacy">
+          <div class="adv-field">
+            <label for="adv-name">Full name <span class="adv-req" aria-hidden="true">*</span></label>
+            <input id="adv-name" name="name" type="text" autocomplete="name" required minlength="2" maxlength="120" aria-describedby="adv-name-error" />
+            <p class="adv-error" id="adv-name-error" hidden></p>
+          </div>
+          <div class="adv-field">
+            <label for="adv-email">Email address <span class="adv-req" aria-hidden="true">*</span></label>
+            <input id="adv-email" name="email" type="email" autocomplete="email" required maxlength="200" aria-describedby="adv-email-error" />
+            <p class="adv-error" id="adv-email-error" hidden></p>
+          </div>
+          <div class="adv-field">
+            <label for="adv-company">Company or agency name <span class="adv-opt">(optional)</span></label>
+            <input id="adv-company" name="company" type="text" autocomplete="organization" maxlength="160" />
+          </div>
+          <div class="adv-field">
+            <label for="adv-website">Website URL <span class="adv-opt">(optional)</span></label>
+            <input id="adv-website" name="website" type="url" inputmode="url" autocomplete="url" placeholder="https://" maxlength="300" aria-describedby="adv-website-error" />
+            <p class="adv-error" id="adv-website-error" hidden></p>
+          </div>
+          <div class="adv-field adv-field--full">
+            <label for="adv-service">Interested in <span class="adv-req" aria-hidden="true">*</span></label>
+            <select id="adv-service" name="service" required aria-describedby="adv-service-error">
+              <option value="">Choose an option</option>
+              {ADVERTISE_SERVICES.map(service => <option value={service.value}>{service.label}</option>)}
+            </select>
+            <p class="adv-error" id="adv-service-error" hidden></p>
+          </div>
+          <div class="adv-field adv-field--full">
+            <label for="adv-message">Message or article requirements <span class="adv-opt">(optional)</span></label>
+            <textarea id="adv-message" name="message" rows="5" maxlength="5000"></textarea>
+          </div>
+          <div class="adv-hp" aria-hidden="true">
+            <label for="adv-company-website">Leave this field empty</label>
+            <input id="adv-company-website" name="company_website" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+          {turnstileSiteKey && <div class="adv-field adv-field--full"><div id="adv-turnstile" class="adv-turnstile"></div><p class="adv-error" id="adv-turnstile-error" hidden></p></div>}
+          <div class="adv-field adv-field--full adv-submit">
+            <button type="submit" class="adv-btn adv-btn--primary" id="adv-submit">Send Inquiry</button>
+            <p class="adv-status" id="adv-status" role="status" aria-live="polite"></p>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="adv-section adv-faq" aria-labelledby="adv-faq-title">
+      <div class="shell adv-faq__inner">
+        <div class="adv-head">
+          <p class="kicker">FAQ</p>
+          <h2 id="adv-faq-title">Frequently asked questions</h2>
+        </div>
+        <div class="adv-faq__list">
+          {faqs.map(([question, answer]) => (
+            <details>
+              <summary>{question}</summary>
+              <p>{answer}</p>
+            </details>
+          ))}
+        </div>
+        <p class="adv-muted">Looking for something else? Read <a href="/about">about AnimeSparks</a>, browse <a href="/blogs">our latest articles</a> or <a href="/contact">contact the editorial desk</a>.</p>
       </div>
     </section>
   </main>
 </SiteLayout>
+
+<script>
+  type Gtag = (...args: unknown[]) => void;
+  const root = document.getElementById('advertise') as HTMLElement;
+  const form = document.getElementById('adv-form') as HTMLFormElement;
+  const select = document.getElementById('adv-service') as HTMLSelectElement;
+  const submit = document.getElementById('adv-submit') as HTMLButtonElement;
+  const status = document.getElementById('adv-status') as HTMLElement;
+  const adsId = root.dataset.adsId || '';
+  const adsLabel = root.dataset.adsLabel || '';
+  const siteKey = root.dataset.turnstile || '';
+  const ATTRIBUTION_KEYS = ['gclid', 'gbraid', 'wbraid', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
+  const STORE = 'animesparks:advertise-attribution';
+
+  // Analytics never receives names, emails or messages.
+  const track = (name: string, params: Record<string, unknown> = {}) => {
+    const gtag = (window as unknown as { gtag?: Gtag }).gtag;
+    if (typeof gtag === 'function') gtag('event', name, { page_location: location.origin + location.pathname, ...params });
+  };
+  const gtag = (window as unknown as { gtag?: Gtag }).gtag;
+  if (adsId && typeof gtag === 'function') gtag('config', adsId);
+  track('advertise_page_view');
+
+  // Campaign attribution: keep the first-touch values for this session, refresh when new ones arrive.
+  const attribution = (() => {
+    let stored: Record<string, string> = {};
+    try { stored = JSON.parse(sessionStorage.getItem(STORE) || '{}'); } catch { /* storage blocked */ }
+    const params = new URLSearchParams(location.search);
+    const fresh = Object.fromEntries(ATTRIBUTION_KEYS.map(key => [key, params.get(key) || '']).filter(([, value]) => value));
+    const merged = { ...stored, ...fresh };
+    if (!merged.landing_page) merged.landing_page = location.pathname + location.search;
+    if (!merged.referrer && document.referrer) merged.referrer = document.referrer;
+    try { sessionStorage.setItem(STORE, JSON.stringify(merged)); } catch { /* storage blocked */ }
+    return merged;
+  })();
+
+  const services = new Set([...select.options].map(option => option.value).filter(Boolean));
+  const chooseService = (value: string | undefined) => {
+    if (value && services.has(value)) select.value = value;
+  };
+  chooseService(new URLSearchParams(location.search).get('service') || undefined);
+
+  document.querySelectorAll<HTMLAnchorElement>('a[data-cta]').forEach(link => link.addEventListener('click', event => {
+    const service = link.dataset.service;
+    track('advertise_cta_click', { cta_location: link.dataset.cta, service: service || undefined });
+    if ('pricing' in link.dataset && service) track('pricing_option_selected', { service });
+    if (link.getAttribute('href') === '#inquiry') {
+      event.preventDefault();
+      chooseService(service);
+      const target = document.getElementById('inquiry')!;
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      history.replaceState(null, '', '#inquiry');
+      (document.getElementById('adv-name') as HTMLInputElement).focus({ preventScroll: true });
+    }
+  }));
+  document.querySelectorAll('a[data-email-link], a[href^="mailto:"]').forEach(link => link.addEventListener('click', () => track('advertise_email_click')));
+
+  // Turnstile loads only once someone starts the form, so it never slows the first paint.
+  let turnstileWidget: string | undefined;
+  let turnstileLoading: Promise<void> | undefined;
+  const turnstileApi = () => (window as unknown as { turnstile?: { render(el: string, opts: object): string; getResponse(id?: string): string; reset(id?: string): void } }).turnstile;
+  const loadTurnstile = () => {
+    if (!siteKey || turnstileLoading) return turnstileLoading;
+    turnstileLoading = new Promise<void>((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      script.async = true;
+      script.onload = () => {
+        turnstileWidget = turnstileApi()?.render('#adv-turnstile', { sitekey: siteKey, theme: 'dark', action: 'advertise_inquiry' });
+        resolve();
+      };
+      script.onerror = () => reject(new Error('turnstile'));
+      document.head.appendChild(script);
+    });
+    return turnstileLoading;
+  };
+
+  let started = false;
+  form.addEventListener('focusin', () => {
+    if (started) return;
+    started = true;
+    track('advertise_form_start', { service: select.value || undefined });
+    loadTurnstile()?.catch(() => { /* reported on submit */ });
+  });
+  select.addEventListener('change', () => { if (select.value) track('pricing_option_selected', { service: select.value, source: 'form' }); });
+
+  const showError = (field: string, message: string) => {
+    const error = document.getElementById(`adv-${field}-error`);
+    const input = document.getElementById(`adv-${field}`) as HTMLInputElement | null;
+    if (error) { error.textContent = message; error.hidden = !message; }
+    if (input) input.setAttribute('aria-invalid', message ? 'true' : 'false');
+  };
+  const clearErrors = () => ['name', 'email', 'website', 'service', 'turnstile'].forEach(field => showError(field, ''));
+  const validate = () => {
+    clearErrors();
+    const data = new FormData(form);
+    const errors: [string, string][] = [];
+    if (String(data.get('name') || '').trim().length < 2) errors.push(['name', 'Please enter your full name.']);
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(String(data.get('email') || '').trim())) errors.push(['email', 'Please enter a valid email address.']);
+    const website = String(data.get('website') || '').trim();
+    if (website) {
+      try { const url = new URL(/^https?:\/\//i.test(website) ? website : `https://${website}`); if (!url.hostname.includes('.')) throw new Error(); }
+      catch { errors.push(['website', 'Please enter a valid website URL, or leave it blank.']); }
+    }
+    if (!select.value) errors.push(['service', 'Please choose what you are interested in.']);
+    errors.forEach(([field, message]) => showError(field, message));
+    if (errors.length) (document.getElementById(`adv-${errors[0][0]}`) as HTMLElement | null)?.focus();
+    return !errors.length;
+  };
+
+  let submissionId = crypto.randomUUID();
+  let sending = false;
+  let sent = false;
+  const setStatus = (message: string, kind: 'info' | 'error' | 'success') => { status.textContent = message; status.dataset.kind = kind; };
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (sending || sent) return;
+    if (!validate()) { setStatus('Please fix the highlighted fields.', 'error'); return; }
+    let turnstileToken = '';
+    if (siteKey) {
+      try { await loadTurnstile(); } catch { setStatus('The spam check could not load. Please email us instead.', 'error'); return; }
+      turnstileToken = turnstileApi()?.getResponse(turnstileWidget) || '';
+      if (!turnstileToken) { showError('turnstile', 'Please complete the verification.'); setStatus('Please complete the verification.', 'error'); return; }
+    }
+    sending = true;
+    submit.disabled = true;
+    submit.textContent = 'Sending…';
+    setStatus('Sending your inquiry…', 'info');
+    const data = new FormData(form);
+    const payload = {
+      submissionId, turnstileToken, attribution,
+      name: data.get('name'), email: data.get('email'), company: data.get('company'), website: data.get('website'),
+      service: data.get('service'), message: data.get('message'), company_website: data.get('company_website'),
+    };
+    try {
+      const response = await fetch('/api/advertise-inquiry', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      const result = await response.json().catch(() => ({})) as { ok?: boolean; id?: string; value?: number | null; duplicate?: boolean; error?: string; field?: string };
+      if (!response.ok || !result.ok) {
+        if (result.field) showError(result.field, result.error || '');
+        setStatus(result.error || 'Something went wrong. Please try again or email us.', 'error');
+        if (siteKey) turnstileApi()?.reset(turnstileWidget);
+        return;
+      }
+      sent = true;
+      const leadKey = `animesparks:lead:${result.id}`;
+      let alreadyCounted = false;
+      try { alreadyCounted = localStorage.getItem(leadKey) === '1'; localStorage.setItem(leadKey, '1'); } catch { /* storage blocked */ }
+      // Conversions fire only after the server has stored the inquiry, once per inquiry.
+      if (!alreadyCounted && !result.duplicate) {
+        const value = typeof result.value === 'number' ? result.value : undefined;
+        track('generate_lead', { service: payload.service, currency: 'USD', value, lead_id: result.id });
+        const gtagFn = (window as unknown as { gtag?: Gtag }).gtag;
+        if (adsId && adsLabel && typeof gtagFn === 'function') {
+          gtagFn('event', 'conversion', { send_to: `${adsId}/${adsLabel}`, value, currency: 'USD', transaction_id: result.id });
+        }
+      }
+      form.reset();
+      submit.textContent = 'Inquiry sent';
+      setStatus('Thank you. Your inquiry has been received, and we will reply by email, usually within 24–48 hours on weekdays.', 'success');
+    } catch {
+      setStatus('Network error. Please check your connection and try again.', 'error');
+    } finally {
+      sending = false;
+      if (!sent) { submit.disabled = false; submit.textContent = 'Send Inquiry'; }
+    }
+  });
+  // A changed form after an error is a new attempt only if the visitor edits it; keep the same ID for plain retries.
+  form.addEventListener('input', () => { if (sent) { sent = false; submissionId = crypto.randomUUID(); submit.disabled = false; submit.textContent = 'Send Inquiry'; } });
+</script>
+
+<style>
+  .adv { --adv-gap: clamp(56px, 8vw, 104px); }
+  .adv-section { padding: var(--adv-gap) 0; border-bottom: 1px solid var(--line); }
+  .adv-head { margin-bottom: var(--sp-10); }
+  .adv-head .kicker { margin-bottom: var(--sp-3); }
+  .adv h2 { margin: 0; font-family: var(--font-body); font-size: clamp(30px, 4.2vw, 48px); line-height: 1.08; letter-spacing: -.04em; color: var(--ink); }
+  .adv h3 { margin: 0 0 var(--sp-3); font-family: var(--font-ui); font-size: var(--text-xl); letter-spacing: -.01em; color: var(--ink); }
+  .adv p { line-height: 1.65; }
+  .red { color: var(--accent); }
+  .adv-muted { margin: var(--sp-6) 0 0; color: var(--ink-2); font-size: var(--text-sm); }
+  .adv-muted a, .adv-privacy a, .adv-email-line a { color: var(--accent-2); text-decoration: underline; text-underline-offset: 3px; }
+  .adv-fineprint { margin: var(--sp-8) 0 0; max-width: 760px; color: var(--ink-3); font-size: var(--text-sm); }
+
+  /* Hero */
+  .adv-hero {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(56px, 8vw, 112px) 0 clamp(48px, 7vw, 96px);
+    background:
+      radial-gradient(circle at 1px 1px, rgba(237, 232, 226, .07) 1px, transparent 1.5px) 0 0 / 14px 14px,
+      var(--surface);
+    border-bottom: 1px solid var(--line);
+  }
+  .adv-hero::after {
+    content: '';
+    position: absolute;
+    inset: auto -10% -60% 45%;
+    height: 120%;
+    background: repeating-linear-gradient(115deg, transparent 0 22px, rgba(232, 25, 44, .06) 22px 24px);
+    pointer-events: none;
+  }
+  .adv-hero__grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr); gap: var(--sp-12); align-items: center; }
+  .adv-hero h1 { margin: 0 0 var(--sp-5); font-family: var(--font-body); font-size: clamp(38px, 6.2vw, 76px); line-height: 1.02; letter-spacing: -.05em; color: var(--ink); max-width: 820px; }
+  .adv-lede { margin: 0; max-width: 620px; color: var(--ink-2); font-size: clamp(16px, 1.6vw, 19px); }
+  .adv-actions { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-8); }
+  .adv-support { margin: var(--sp-4) 0 0; color: var(--ink-3); font-family: var(--font-ui); font-size: var(--text-sm); letter-spacing: .02em; }
+
+  .adv-btn {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 var(--sp-6);
+    border: 1px solid var(--line-2); border-radius: 3px; font-family: var(--font-ui); font-size: 15px; font-weight: 700;
+    color: var(--ink); text-decoration: none; cursor: pointer; transition: background-color .15s, border-color .15s, color .15s;
+  }
+  .adv-btn--primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .adv-btn--primary:hover { background: #c41424; border-color: #c41424; }
+  .adv-btn--ghost { background: transparent; }
+  .adv-btn--ghost:hover { border-color: var(--ink-2); }
+  .adv-btn:focus-visible, .adv-link:focus-visible, .adv summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+  .adv-btn[disabled] { opacity: .7; cursor: default; }
+
+  .adv-offer { position: relative; padding: var(--sp-8) calc(var(--sp-8) + 44px) var(--sp-8) var(--sp-8); background: var(--bg); border: 1px solid var(--line-2); border-top: 3px solid var(--accent); }
+  .adv-offer__kanji { position: absolute; top: var(--sp-4); right: var(--sp-5); font-size: 44px; line-height: 1; color: rgba(232, 25, 44, .16); font-weight: 700; writing-mode: vertical-rl; }
+  .adv-offer__label { margin: 0 0 var(--sp-3); font-family: var(--font-ui); font-size: var(--text-xs); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent-2); }
+  .adv-offer__title { margin: 0; max-width: 18ch; font-family: var(--font-body); font-size: clamp(24px, 2.6vw, 32px); line-height: 1.15; letter-spacing: -.02em; color: var(--ink); }
+  .adv-offer__title strong { color: var(--accent-2); }
+  .adv-offer__regular { margin: var(--sp-4) 0 0; color: var(--ink-2); font-family: var(--font-ui); }
+  .adv-offer__note { margin: var(--sp-3) 0 0; color: var(--ink-3); font-family: var(--font-ui); font-size: var(--text-sm); }
+
+  /* Stats */
+  .adv-stats__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line-2); }
+  .adv-stats__grid li { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-6) var(--sp-6) var(--sp-6) 0; border-right: 1px solid var(--line); }
+  .adv-stats__grid li + li { padding-left: var(--sp-6); }
+  .adv-stats__grid li:last-child { border-right: 0; }
+  .adv-stats__value { font-family: var(--font-body); font-size: clamp(34px, 4vw, 52px); line-height: 1; letter-spacing: -.04em; color: var(--ink); }
+  .adv-stats__label { font-family: var(--font-ui); font-weight: 700; font-size: 15px; color: var(--ink); }
+  .adv-stats__note { font-family: var(--font-ui); font-size: var(--text-sm); color: var(--ink-3); line-height: 1.5; }
+
+  /* Opportunities */
+  .adv-opps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+  .adv-opp { position: relative; padding: var(--sp-8); background: var(--bg); }
+  .adv-opp__mark { display: block; margin-bottom: var(--sp-5); font-family: var(--font-mono); font-size: var(--text-sm); color: var(--accent-2); }
+  .adv-opp p { margin: 0 0 var(--sp-5); color: var(--ink-2); max-width: 52ch; }
+  .adv-link { font-family: var(--font-ui); font-weight: 700; color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 5px; }
+  .adv-link:hover { color: var(--accent-2); }
+
+  /* Pricing */
+  .adv-pricing { background: var(--surface); }
+  .adv-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-5); align-items: stretch; }
+  .adv-plans--two { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 860px; }
+  .adv-plan { display: flex; flex-direction: column; padding: var(--sp-8); background: var(--bg); border: 1px solid var(--line-2); }
+  .adv-plan--featured { border-color: var(--accent); box-shadow: inset 0 3px 0 var(--accent); }
+  .adv-plan__badge { align-self: flex-start; margin: 0 0 var(--sp-4); padding: 3px 10px; border: 1px solid var(--accent); border-radius: 999px; font-family: var(--font-ui); font-size: var(--text-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-2); }
+  .adv-plan__price { margin: var(--sp-2) 0 var(--sp-6); font-family: var(--font-body); font-size: 56px; line-height: 1; letter-spacing: -.04em; color: var(--ink); }
+  .adv-plan__currency { font-size: 28px; vertical-align: top; margin-right: 2px; }
+  .adv-plan__unit { margin-left: var(--sp-2); font-family: var(--font-ui); font-size: var(--text-sm); letter-spacing: .08em; color: var(--ink-3); }
+  .adv-plan ul { list-style: none; margin: 0 0 var(--sp-8); padding: 0; flex: 1; }
+  .adv-plan li { position: relative; padding: var(--sp-2) 0 var(--sp-2) 26px; border-top: 1px solid var(--line); color: var(--ink-2); font-family: var(--font-ui); font-size: 15px; }
+  .adv-plan li::before { content: ''; position: absolute; left: 2px; top: 15px; width: 10px; height: 6px; border-left: 2px solid var(--accent-2); border-bottom: 2px solid var(--accent-2); transform: rotate(-45deg); }
+
+  /* Benefits */
+  .adv-benefits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-8) var(--sp-10); margin: 0; }
+  .adv-benefits div { padding-top: var(--sp-5); border-top: 2px solid var(--line-2); }
+  .adv-benefits dt { margin-bottom: var(--sp-2); font-family: var(--font-ui); font-weight: 700; font-size: 17px; color: var(--ink); }
+  .adv-benefits dd { margin: 0; color: var(--ink-2); line-height: 1.6; }
+
+  /* Topics */
+  .adv-topics__grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(260px, 1fr); gap: var(--sp-12); align-items: start; }
+  .adv-topics h2 { margin-bottom: var(--sp-6); }
+  .adv-badges { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+  .adv-badges li { padding: 8px 14px; border: 1px solid var(--line-2); border-radius: 999px; font-family: var(--font-ui); font-size: 15px; color: var(--ink); background: var(--surface); }
+  .adv-refuse { padding: var(--sp-6); border: 1px solid var(--line-2); background: var(--surface); }
+  .adv-refuse h3 { font-size: var(--text-lg); }
+  .adv-refuse ul { margin: 0; padding-left: 18px; color: var(--ink-2); font-family: var(--font-ui); font-size: 15px; line-height: 1.9; }
+
+  /* Steps */
+  .adv-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-6); counter-reset: step; }
+  .adv-steps li { padding-top: var(--sp-5); border-top: 1px solid var(--line-2); }
+  .adv-steps__num { display: inline-grid; place-items: center; width: 40px; height: 40px; margin-bottom: var(--sp-4); border: 1px solid var(--accent); border-radius: 50%; font-family: var(--font-ui); font-weight: 700; color: var(--accent-2); }
+  .adv-steps p { margin: 0; color: var(--ink-2); }
+
+  /* Form */
+  .adv-form-section { background: var(--surface); scroll-margin-top: 72px; }
+  .adv-form-section:focus { outline: none; }
+  .adv-form-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.3fr); gap: var(--sp-12); align-items: start; }
+  .adv-form-intro h2 { margin-bottom: var(--sp-4); }
+  .adv-form-intro > p { margin: 0 0 var(--sp-4); color: var(--ink-2); }
+  .adv-email-line { font-family: var(--font-ui); }
+  .adv-privacy { margin-top: var(--sp-8) !important; padding-top: var(--sp-5); border-top: 1px solid var(--line); font-size: var(--text-sm); color: var(--ink-3) !important; }
+  .adv-privacy strong { color: var(--ink-2); }
+  .adv-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-5); padding: var(--sp-8); background: var(--bg); border: 1px solid var(--line-2); }
+  .adv-field { display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; }
+  .adv-field--full { grid-column: 1 / -1; }
+  .adv-field label { font-family: var(--font-ui); font-size: 14px; font-weight: 700; color: var(--ink); }
+  .adv-req { color: var(--accent-2); }
+  .adv-opt { font-weight: 400; color: var(--ink-3); }
+  .adv-field input, .adv-field select, .adv-field textarea {
+    width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid var(--line-2); border-radius: 3px;
+    background: var(--surface); color: var(--ink); font: 16px/1.4 var(--font-ui);
+  }
+  .adv-field textarea { resize: vertical; min-height: 128px; }
+  .adv-field input:focus, .adv-field select:focus, .adv-field textarea:focus { outline: 2px solid var(--focus); outline-offset: 1px; border-color: transparent; }
+  .adv-field [aria-invalid='true'] { border-color: var(--accent-2); }
+  .adv-error { margin: 0; font-family: var(--font-ui); font-size: var(--text-sm); color: var(--accent-2); }
+  .adv-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .adv-turnstile { min-height: 65px; }
+  .adv-submit { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--sp-4); }
+  .adv-status { margin: 0; font-family: var(--font-ui); font-size: 15px; color: var(--ink-2); }
+  .adv-status[data-kind='error'] { color: var(--accent-2); }
+  .adv-status[data-kind='success'] { color: #7fd69b; }
+
+  /* FAQ */
+  .adv-faq { border-bottom: 0; }
+  .adv-faq__inner { max-width: var(--max-w-wide); }
+  .adv-faq__list { border-top: 1px solid var(--line-2); }
+  .adv-faq details { border-bottom: 1px solid var(--line); }
+  .adv-faq summary { display: flex; justify-content: space-between; gap: var(--sp-4); padding: var(--sp-5) 0; font-family: var(--font-ui); font-size: 17px; font-weight: 700; color: var(--ink); cursor: pointer; list-style: none; }
+  .adv-faq summary::-webkit-details-marker { display: none; }
+  .adv-faq summary::after { content: '+'; color: var(--accent-2); font-size: 22px; line-height: 1; }
+  .adv-faq details[open] summary::after { content: '−'; }
+  .adv-faq details p { margin: 0 0 var(--sp-5); max-width: 70ch; color: var(--ink-2); }
+
+  @media (max-width: 960px) {
+    .adv-hero__grid, .adv-topics__grid, .adv-form-grid { grid-template-columns: 1fr; }
+    .adv-stats__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .adv-stats__grid li { border-bottom: 1px solid var(--line); }
+    .adv-stats__grid li:nth-child(2n) { border-right: 0; }
+    .adv-stats__grid li:nth-child(2n + 1) { padding-left: 0; }
+    .adv-plans, .adv-plans--two { grid-template-columns: 1fr; max-width: 560px; }
+    .adv-benefits { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .adv-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) {
+    .adv-opps, .adv-benefits, .adv-steps, .adv-form { grid-template-columns: 1fr; }
+    .adv-stats__grid { grid-template-columns: 1fr; }
+    .adv-stats__grid li, .adv-stats__grid li + li { padding: var(--sp-5) 0; border-right: 0; }
+    .adv-opp, .adv-plan, .adv-offer { padding: var(--sp-6); }
+    .adv-form { padding: var(--sp-5); }
+    .adv-actions .adv-btn { width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) { .adv-btn { transition: none; } }
+</style>

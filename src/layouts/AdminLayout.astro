@@ -6,7 +6,7 @@ import { isWritesEnabled } from '../lib/admin/write-guard';
 
 export interface Props {
   title?: string;
-  activeNav?: 'dashboard' | 'articles' | 'anime' | 'categories' | 'media' | 'homepage' | 'settings';
+  activeNav?: 'dashboard' | 'articles' | 'anime' | 'categories' | 'media' | 'homepage' | 'inquiries' | 'settings';
 }
 
 const { title = 'AnimeSparks Admin', activeNav = 'dashboard' } = Astro.props;
@@ -83,6 +83,13 @@ const writesEnabled = isWritesEnabled(env);
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z" />
           </svg>
           <span>Homepage</span>
+        </a>
+
+        <a href="/admin/inquiries" class:list={[activeNav === 'inquiries' && 'active']}>
+          <svg class="admin-nav__icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+          </svg>
+          <span>Inquiries</span>
         </a>
 
         <a href="/admin/settings" class:list={[activeNav === 'settings' && 'active']}>

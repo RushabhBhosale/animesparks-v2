@@ -1,0 +1,70 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import { env } from 'cloudflare:workers';
+import { withDatabase } from '../../../lib/content/mongodb';
+
+interface Inquiry {
+  _id: string;
+  name: string;
+  email: string;
+  company?: string;
+  website?: string;
+  serviceLabel: string;
+  message?: string;
+  attribution?: Record<string, string>;
+  landingPage?: string;
+  country?: string;
+  notification?: string;
+  createdAt: string;
+}
+
+let inquiries: Inquiry[] = [];
+let error = '';
+try {
+  inquiries = await withDatabase(env.MONGODB_URI, db =>
+    db.collection<Inquiry>('advertiseInquiries').find({}, { projection: { ipHash: 0, userAgent: 0 } }).sort({ createdAt: -1 }).limit(200).toArray());
+} catch (e) {
+  error = (e as Error).message;
+}
+const format = (iso: string) => new Date(iso).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' });
+---
+
+<AdminLayout title="Advertising inquiries" activeNav="inquiries">
+  <div class="admin-header">
+    <div>
+      <h1 class="admin-header__title">Advertising inquiries</h1>
+      <p class="admin-header__desc">Submissions from the /advertise form, newest first (latest 200). Times are IST.</p>
+    </div>
+  </div>
+  {error && <p class="admin-alert">Could not load inquiries: {error}</p>}
+  {!error && !inquiries.length && <p>No inquiries yet.</p>}
+  {inquiries.length > 0 && (
+    <div class="table-container">
+      <table class="admin-table">
+        <thead>
+          <tr><th>Received</th><th>Contact</th><th>Interested in</th><th>Message</th><th>Source</th></tr>
+        </thead>
+        <tbody>
+          {inquiries.map(item => (
+            <tr>
+              <td>{format(item.createdAt)}</td>
+              <td>
+                <strong>{item.name}</strong><br />
+                <a href={`mailto:${item.email}`}>{item.email}</a>
+                {item.company && <><br />{item.company}</>}
+                {item.website && <><br /><a href={item.website} rel="noopener noreferrer nofollow" target="_blank">{item.website}</a></>}
+              </td>
+              <td>{item.serviceLabel}</td>
+              <td style="max-width: 420px; white-space: pre-wrap;">{item.message || '—'}</td>
+              <td>
+                {Object.entries(item.attribution || {}).map(([key, value]) => <div><code>{key}</code>: {value}</div>)}
+                {item.country && <div>Country: {item.country}</div>}
+                <div>Email alert: {item.notification || '—'}</div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )}
+</AdminLayout>
