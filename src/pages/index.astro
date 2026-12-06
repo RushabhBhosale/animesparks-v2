@@ -5,6 +5,7 @@ import Card from '../components/Card.astro';
 import AdUnit from '../components/AdUnit.astro';
 import HomeTools from '../components/tools/HomeTools.astro';
 import HomeCharacters from '../components/characters/HomeCharacters.astro';
+import WeeklyAnimeTeaser from '../components/WeeklyAnimeTeaser.astro';
 import { getBuildData } from '../lib/content/build-data';
 import { r2ImageUrl } from '../lib/content/images';
 import { resolveImageDimensions } from '../lib/content/image-size';
@@ -93,6 +94,8 @@ const heroDimensions = await resolveImageDimensions(featured?.mainImage);
           )}
         </section>
       )}
+
+      <WeeklyAnimeTeaser />
 
       <!-- Characters and family trees -->
       <HomeCharacters />

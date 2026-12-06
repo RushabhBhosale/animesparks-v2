@@ -4,6 +4,7 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 import Card from './Card.astro';
 import AdUnit from './AdUnit.astro';
 import ArticleToolLinks from './ArticleToolLinks.astro';
+import { weeklyAnimePath, weekendGuidePath } from '../lib/editorial/weekly-anime';
 import type { ArticleToolLink } from '../lib/tools/article-links';
 import type { ArticleCard, ArticlePageData } from '../lib/content/types';
 import { r2ImageUrl } from '../lib/content/images';
@@ -220,6 +221,13 @@ const locale = getUiCopy(article.language);
         </div>
 
         <ArticleToolLinks links={toolLinks} />
+        {!es && `/blog/${article.slug}` === weekendGuidePath && (
+          <aside class="side-panel weekly-article-callout" aria-label="Weekly anime recommendations">
+            <p class="kicker red">AnimeSparks Weekend Edit</p>
+            <h2>Want this week’s picks?</h2>
+            <a class="section-header__link" href={weeklyAnimePath}>See the weekly anime Top 10 <span aria-hidden="true">↗</span></a>
+          </aside>
+        )}
 
         <!-- Tags -->
         {article.tags && article.tags.length > 0 && (
@@ -354,3 +362,8 @@ const locale = getUiCopy(article.language);
     });
   </script>
 </SiteLayout>
+
+<style>
+  .weekly-article-callout { margin-block: var(--sp-6); }
+  .weekly-article-callout h2 { margin-block: var(--sp-2) var(--sp-3); }
+</style>

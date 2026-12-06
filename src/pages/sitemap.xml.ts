@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { getBuildData } from '../lib/content/build-data';
 import { SITE } from '../lib/content/seo';
+import { weeklyAnimeEdition, weeklyAnimePath } from '../lib/editorial/weekly-anime';
 import { escapeXml, xmlDate } from '../lib/content/xml';
 import { tagIndexability } from '../lib/content/tag-seo';
 import { getToolsBuildData } from '../lib/tools/build-data';
@@ -25,6 +26,7 @@ export const GET: APIRoute = async () => {
   const spanish = new Map(articles.filter(article => article.language === 'es').map(article => [article.translationOfSanityId, article]));
   const rows: Array<{ url: string; modified?: string; alternates?: Array<[string, string]> }> = [
     ...staticPaths.map(path => ({ url: `${SITE}${path}` })),
+    { url: `${SITE}${weeklyAnimePath}`, modified: xmlDate(weeklyAnimeEdition.date) },
     ...categories.map(category => ({ url: `${SITE}/categories/${category.slug}` })),
     { url: `${SITE}/tools` },
     // A tool still waiting for verified data is noindex and stays out.

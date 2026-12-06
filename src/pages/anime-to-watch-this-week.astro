@@ -1,0 +1,131 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { SITE, homeImage } from '../lib/content/seo';
+import { weeklyAnimeEdition as edition, weeklyAnimePath, weeklyAnimePicks as picks, weekendGuidePath } from '../lib/editorial/weekly-anime';
+
+export const prerender = true;
+const canonical = `${SITE}${weeklyAnimePath}`;
+const title = 'Best Anime to Watch This Week (Top 10)';
+const description = 'Ten spoiler-free anime recommendations for this week, with three picks to start with, a reason to watch each, and links to pick up the story.';
+const hero = picks[0].art;
+const jsonLd = [{
+  '@context': 'https://schema.org', '@type': 'ItemList',
+  name: title, url: canonical, numberOfItems: picks.length,
+  itemListOrder: 'https://schema.org/ItemListOrderAscending',
+  itemListElement: picks.map((pick, i) => ({
+    '@type': 'ListItem', position: i + 1, name: pick.title, url: `${canonical}#${pick.slug}`,
+  })),
+}];
+---
+<SiteLayout title={`${title} | AnimeSparks`} description={description} canonical={canonical} image={hero?.src || homeImage} jsonLd={jsonLd} showFooterAd>
+  <main class="shell weekly-page">
+    <header class="weekly-header">
+      <div class="weekly-header__copy">
+        <p class="kicker red">AnimeSparks · The Weekend Edit</p>
+        <h1>Best Anime to Watch This Week<span class="text-accent">.</span></h1>
+        <p class="weekly-edition"><time datetime={edition.date}>{edition.label}</time><span aria-hidden="true"> / </span>Weekly Top 10</p>
+        <p class="weekly-theme">{edition.theme}</p>
+        <p class="weekly-intro">{edition.intro}</p>
+        <a class="outline-button" href="#top-picks">Jump to the picks <span aria-hidden="true">↓</span></a>
+      </div>
+      {hero && (
+        <figure class="weekly-cover">
+          <img src={hero.src} alt={hero.alt} width={hero.width} height={hero.height} loading="eager" decoding="async" fetchpriority="high" />
+          <figcaption>On the cover: <em>{picks[0].title}</em> · Image: {hero.credit}</figcaption>
+        </figure>
+      )}
+    </header>
+    <section class="editorial-section weekly-list" aria-labelledby="top-picks">
+      <div class="section-header">
+        <div><p class="kicker">Short on time?</p><h2 id="top-picks">Start with these three<span class="text-accent">.</span></h2></div>
+      </div>
+      <ol class="weekly-list__items" role="list">
+        {picks.slice(0, 3).map((pick, i) => (
+          <li id={pick.slug} class="weekly-pick weekly-pick--featured">
+            <span class="weekly-pick__rank" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <div class="weekly-pick__copy">
+              <p class="kicker red">{pick.badge}</p>
+              <h3>{pick.title}</h3>
+              <p class="weekly-pick__meta">{pick.genre} <span aria-hidden="true">·</span> {pick.start}</p>
+              <p class="weekly-pick__note">{pick.note}</p>
+              <div class="weekly-pick__links">
+                {pick.guide && <a href={pick.guide.href}>{pick.guide.label} <span aria-hidden="true">↗</span></a>}
+                <a href={pick.source} aria-label={`Official listing for ${pick.title}`}>Official listing <span aria-hidden="true">↗</span></a>
+              </div>
+            </div>
+            {i > 0 && pick.art && (
+              <figure class="weekly-pick__figure">
+                <img class="weekly-pick__art" src={pick.art.src} alt={pick.art.alt} width={pick.art.width} height={pick.art.height} loading="lazy" decoding="async" />
+                <figcaption>Image: {pick.art.credit}</figcaption>
+              </figure>
+            )}
+          </li>
+        ))}
+      </ol>
+    </section>
+    <section class="editorial-section weekly-list" aria-labelledby="more-picks">
+      <div class="section-header">
+        <div><p class="kicker">Seven more to try</p><h2 id="more-picks">The rest of the Top 10<span class="text-accent">.</span></h2></div>
+      </div>
+      <ol class="weekly-list__items weekly-list__items--plain" role="list" start="4">
+        {picks.slice(3).map((pick, i) => (
+          <li id={pick.slug} class="weekly-pick">
+            <span class="weekly-pick__rank" aria-hidden="true">{String(i + 4).padStart(2, '0')}</span>
+            <div class="weekly-pick__copy">
+              <h3>{pick.title}</h3>
+              <p class="weekly-pick__meta">{pick.genre} <span aria-hidden="true">·</span> {pick.start}</p>
+              <p class="weekly-pick__note">{pick.note}</p>
+              <div class="weekly-pick__links">
+                {pick.guide && <a href={pick.guide.href}>{pick.guide.label} <span aria-hidden="true">↗</span></a>}
+                <a href={pick.source} aria-label={`Official listing for ${pick.title}`}>Official listing <span aria-hidden="true">↗</span></a>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+    <aside class="side-panel weekly-return" aria-label="Plan your next watch">
+      <p class="kicker red">Make it a weekend</p>
+      <h2>Come back for the next edition.</h2>
+      <p>These are editorial picks, not popularity scores or a streaming chart. We mix newer finds with older shows worth making time for. Streaming availability may differ by country. Bookmark this page for the Friday refresh, or use the longer weekend guide to choose by runtime.</p>
+      <a class="section-header__link" href={weekendGuidePath}>Browse the weekend binge guide <span aria-hidden="true">↗</span></a>
+    </aside>
+  </main>
+</SiteLayout>
+
+<style>
+  .weekly-page { padding-block: clamp(2rem, 5vw, 5rem); }
+  .weekly-header { display: grid; grid-template-columns: 1fr; align-items: center; gap: clamp(1.25rem, 4vw, 4rem); padding-block-end: clamp(1.5rem, 4vw, 3rem); border-bottom: 1px solid var(--line-2); }
+  .weekly-header__copy { min-width: 0; }
+  .weekly-header h1 { font: 700 clamp(2.25rem, 5vw, 4.5rem)/1.04 var(--font-body); letter-spacing: -.045em; margin: var(--sp-3) 0; }
+  .weekly-edition { color: var(--ink-2); font-size: var(--text-sm); font-weight: 700; margin: 0 0 var(--sp-5); }
+  .weekly-theme { font: 700 var(--text-xl)/1.25 var(--font-body); margin-block: 0 var(--sp-2); color: var(--ink); }
+  .weekly-intro { color: var(--ink-2); max-width: 55ch; margin-block: 0 var(--sp-5); }
+  .weekly-cover { margin: 0; min-width: 0; }
+  .weekly-cover img, .weekly-pick__art { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border: 1px solid var(--line); }
+  .weekly-cover figcaption, .weekly-pick__figure figcaption { margin-top: var(--sp-2); color: var(--ink-2); font-size: var(--text-sm); }
+  #top-picks, .weekly-pick { scroll-margin-top: 96px; }
+  .weekly-list__items { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--sp-3); }
+  .weekly-pick { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--sp-4); padding-block: var(--sp-4); }
+  .weekly-pick--featured { background: var(--surface); border: 1px solid var(--line); padding: clamp(.875rem, 3vw, 1.5rem); }
+  .weekly-list__items--plain .weekly-pick { border-bottom: 1px solid var(--line); }
+  .weekly-pick h3 { font: 700 clamp(1.25rem, 3vw, 1.75rem)/1.15 var(--font-body); margin: 0 0 var(--sp-2); overflow-wrap: anywhere; }
+  .weekly-pick .kicker { margin-bottom: var(--sp-2); }
+  .weekly-pick__rank { color: var(--accent-2); font: 700 clamp(1rem, 3vw, 1.6rem)/1.1 var(--font-mono); }
+  .weekly-pick__meta { color: var(--ink-2); margin: 0 0 var(--sp-2); font-size: var(--text-sm); }
+  .weekly-pick__note { margin: 0; max-width: 76ch; }
+  .weekly-pick__links { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); margin-top: var(--sp-3); }
+  .weekly-pick__links a { font-size: var(--text-sm); color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
+  .weekly-pick__links a:hover { color: var(--accent-2); }
+  .weekly-pick__figure { grid-column: 2; max-width: 36rem; margin: 0; }
+  .weekly-return { margin-top: var(--sp-8); }
+  .weekly-return p:not(.kicker) { max-width: 70ch; }
+  @media (min-width: 850px) {
+    .weekly-header { grid-template-columns: 1.05fr .95fr; }
+    .weekly-pick:has(.weekly-pick__art) { grid-template-columns: auto minmax(0, 1fr) minmax(12rem, 26%); }
+    .weekly-pick__figure { grid-column: auto; }
+  }
+  @media (max-width: 380px) {
+    .weekly-pick { column-gap: var(--sp-2); }
+  }
+</style>

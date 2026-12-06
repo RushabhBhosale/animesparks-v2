@@ -1,0 +1,36 @@
+---
+import { weeklyAnimeEdition, weeklyAnimePath, weeklyAnimePicks } from '../lib/editorial/weekly-anime';
+---
+<section class="editorial-section weekly-teaser" aria-labelledby="weekly-teaser-heading">
+  <div class="section-header">
+    <div>
+      <p class="kicker red">The Weekend Edit · <time datetime={weeklyAnimeEdition.date}>{weeklyAnimeEdition.label}</time></p>
+      <h2 id="weekly-teaser-heading">This Week’s Top 10<span class="text-accent">.</span></h2>
+    </div>
+    <a class="section-header__link" href={weeklyAnimePath}>See all 10 picks <span aria-hidden="true">↗</span></a>
+  </div>
+  <ol class="weekly-teaser__list" role="list">
+    {weeklyAnimePicks.slice(0, 3).map((pick, i) => (
+      <li>
+        <a href={`${weeklyAnimePath}#${pick.slug}`}>
+          <span class="weekly-teaser__rank" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <span class="weekly-teaser__info"><span class="kicker">{pick.badge}</span><strong>{pick.title}</strong></span>
+          <span class="weekly-teaser__arrow" aria-hidden="true">↗</span>
+        </a>
+      </li>
+    ))}
+  </ol>
+</section>
+<style>
+  .weekly-teaser__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); list-style: none; margin: 0; padding: 0; gap: var(--sp-3); }
+  .weekly-teaser__list li a { display: flex; align-items: center; gap: var(--sp-3); min-height: 82px; height: 100%; padding: var(--sp-3) var(--sp-4); background: var(--surface); border: 1px solid var(--line); }
+  .weekly-teaser__list li a:hover { border-color: var(--accent-2); }
+  .weekly-teaser__rank { color: var(--accent-2); font: 700 1.3rem/1 var(--font-mono); }
+  .weekly-teaser__info { min-width: 0; display: grid; gap: var(--sp-1); }
+  .weekly-teaser__info strong { font: 700 1.12rem/1.2 var(--font-body); overflow-wrap: anywhere; }
+  .weekly-teaser__arrow { color: var(--ink-2); margin-left: auto; }
+  @media (max-width: 700px) {
+    .weekly-teaser__list { grid-template-columns: 1fr; gap: var(--sp-2); }
+    .weekly-teaser__list li a { min-height: 64px; }
+  }
+</style>
