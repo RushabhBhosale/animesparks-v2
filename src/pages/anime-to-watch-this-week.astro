@@ -5,7 +5,7 @@ import { weeklyAnimeEdition as edition, weeklyAnimePath, weeklyAnimePicks as pic
 
 export const prerender = true;
 const canonical = `${SITE}${weeklyAnimePath}`;
-const title = 'Best Anime to Watch This Week: AnimeSparks Top 10';
+const title = 'Best Anime to Watch This Week (Top 10)';
 const description = 'Ten spoiler-free anime recommendations for this week, with three picks to start with, a reason to watch each, and links to pick up the story.';
 const hero = picks[0].art;
 const jsonLd = [{
@@ -39,7 +39,7 @@ const jsonLd = [{
       <div class="section-header">
         <div><p class="kicker">Short on time?</p><h2 id="top-picks">Start with these three<span class="text-accent">.</span></h2></div>
       </div>
-      <ol class="weekly-list__items">
+      <ol class="weekly-list__items" role="list">
         {picks.slice(0, 3).map((pick, i) => (
           <li id={pick.slug} class="weekly-pick weekly-pick--featured">
             <span class="weekly-pick__rank" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
@@ -67,7 +67,7 @@ const jsonLd = [{
       <div class="section-header">
         <div><p class="kicker">Seven more to try</p><h2 id="more-picks">The rest of the Top 10<span class="text-accent">.</span></h2></div>
       </div>
-      <ol class="weekly-list__items weekly-list__items--plain" start="4">
+      <ol class="weekly-list__items weekly-list__items--plain" role="list" start="4">
         {picks.slice(3).map((pick, i) => (
           <li id={pick.slug} class="weekly-pick">
             <span class="weekly-pick__rank" aria-hidden="true">{String(i + 4).padStart(2, '0')}</span>

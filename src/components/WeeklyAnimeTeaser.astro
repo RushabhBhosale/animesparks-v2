@@ -9,7 +9,7 @@ import { weeklyAnimeEdition, weeklyAnimePath, weeklyAnimePicks } from '../lib/ed
     </div>
     <a class="section-header__link" href={weeklyAnimePath}>See all 10 picks <span aria-hidden="true">↗</span></a>
   </div>
-  <ol class="weekly-teaser__list">
+  <ol class="weekly-teaser__list" role="list">
     {weeklyAnimePicks.slice(0, 3).map((pick, i) => (
       <li>
         <a href={`${weeklyAnimePath}#${pick.slug}`}>
