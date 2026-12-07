@@ -39,7 +39,7 @@ async function readSnapshot() {
       // metrics are excluded so an unchanged sync does not force a rebuild.
       db.collection('toolAnime').find({}, { projection: {
         _id: 0, slug: 1, title: 1, titleEnglish: 1, titleRomaji: 1, synonyms: 1, format: 1, status: 1, episodes: 1, episodesAired: 1,
-        durationMinutes: 1, airedFrom: 1, year: 1, 'images.poster': 1, 'images.posterSmall': 1, franchiseSlug: 1, legacy: 1,
+        durationMinutes: 1, airedFrom: 1, releaseDate: 1, year: 1, 'images.poster': 1, 'images.posterSmall': 1, franchiseSlug: 1, legacy: 1,
         genres: 1, themes: 1, demographics: 1, studios: 1, score: 1, season: 1, broadcast: 1, sourceWorks: 1, sourceMaterial: 1, recommendations: 1,
       } }).sort({ slug: 1 }).toArray(),
       db.collection('toolFranchises').find({ active: true }, { projection: { _id: 0, slug: 1, title: 1, members: 1, truncated: 1 } }).sort({ slug: 1 }).toArray(),

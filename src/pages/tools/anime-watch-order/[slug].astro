@@ -19,6 +19,7 @@ import { formatDuration, formatHours, formatLabel, statusLabel } from '../../../
 import { toolBreadcrumbs, TOOLS_IMAGE } from '../../../lib/tools/seo';
 import { extrasTimeline, hasMoviePage } from '../../../lib/tools/movies';
 import { getRecLandingPages } from '../../../lib/tools/rec-landings';
+import { releaseDay, releaseLabel } from '../../../lib/tools/release-date';
 
 export const prerender = true;
 export async function getStaticPaths() {
@@ -65,7 +66,8 @@ const roleLabels: Record<string, string> = { main: 'Main story', side: 'Side sto
 
 const meta = (entry: FranchiseEntryView) => {
   const parts: string[] = [formatLabel(entry.format)];
-  if (entry.year) parts.push(String(entry.year));
+  if (entry.status === 'upcoming' && entry.releaseDate) parts.push(releaseLabel(entry.releaseDate));
+  else if (entry.year) parts.push(String(entry.year));
   if (entry.format !== 'movie' || (entry.episodes || 1) > 1) {
     if (entry.status === 'airing') parts.push(entry.episodesAired ? `${entry.episodesAired}${entry.episodes ? `/${entry.episodes}` : ''} eps aired` : 'Airing');
     else if (entry.episodes) parts.push(`${entry.episodes} ep${entry.episodes === 1 ? '' : 's'}`);
@@ -80,7 +82,7 @@ const jsonLd = [
     itemListOrder: 'https://schema.org/ItemListOrderAscending',
     itemListElement: franchise.releaseOrder.map((entry, index) => ({
       '@type': 'ListItem', position: index + 1,
-      item: { '@type': entry.format === 'movie' ? 'Movie' : ['tv', 'ona'].includes(entry.format) ? 'TVSeries' : 'CreativeWork', name: entry.title, ...(entry.airedFrom ? { datePublished: entry.airedFrom.slice(0, 10) } : {}), ...(entry.sourceUrl ? { sameAs: entry.sourceUrl } : {}) },
+      item: { '@type': entry.format === 'movie' ? 'Movie' : ['tv', 'ona'].includes(entry.format) ? 'TVSeries' : 'CreativeWork', name: entry.title, ...(releaseDay(entry.releaseDate) ? { datePublished: releaseDay(entry.releaseDate) } : {}), ...(entry.sourceUrl ? { sameAs: entry.sourceUrl } : {}) },
     })) },
 ];
 const lists = [
@@ -218,8 +220,8 @@ const missingKinds = ['chronological', 'beginner'].filter(kind => !franchise.cur
                   <tr>
                     <td><strong>{extra.title}</strong></td>
                     <td>{formatLabel(extra.format)}</td>
-                    <td>{extra.airedFrom ? extra.airedFrom.slice(0, 4) : extra.year || 'TBA'}{extra.status === 'upcoming' && ' (upcoming)'}</td>
-                    <td>{extra.during ? extra.during.title : '—'}</td>
+                    <td>{extra.status === 'upcoming' ? releaseLabel(extra.releaseDate) : extra.year || 'TBA'}{extra.status === 'upcoming' && ' (upcoming)'}</td>
+                    <td>{extra.status !== 'upcoming' && extra.during ? extra.during.title : '—'}</td>
                     <td>{extra.role === 'main' ? 'Main story' : extra.role === 'recap' ? 'Optional recap' : 'Optional side story'}</td>
                   </tr>
                 ))}

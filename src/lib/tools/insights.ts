@@ -364,7 +364,7 @@ export function movieInsights(name: string, movies: MovieLike[], facts?: AnimeFa
   }
   // Films per TV series.
   const perSeries = new Map<string, number>();
-  for (const movie of movies) if (movie.during) perSeries.set(movie.during.title, (perSeries.get(movie.during.title) || 0) + 1);
+  for (const movie of released) if (movie.during) perSeries.set(movie.during.title, (perSeries.get(movie.during.title) || 0) + 1);
   const busiest = [...perSeries].sort((a, b) => b[1] - a[1])[0];
 
   if (years.length) rows.push(['Release span', Math.min(...years) === Math.max(...years) ? String(years[0]) : `${Math.min(...years)}–${Math.max(...years)}`]);

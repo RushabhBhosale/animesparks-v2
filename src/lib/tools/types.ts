@@ -1,3 +1,5 @@
+import type { ReleaseDate } from './release-date.ts';
+
 // Provider-neutral data model for AnimeSparks tools. Nothing in this file
 // knows about Tenrai, Jikan or MyAnimeList response shapes; provider adapters
 // map into these types so a provider can be replaced without touching tools.
@@ -45,6 +47,7 @@ export interface ProviderAnime {
   durationMinutes: number | null;
   airedFrom: string | null;
   airedTo: string | null;
+  releaseDate?: ReleaseDate | null;
   season?: string;
   year: number | null;
   sourceMaterial?: string;

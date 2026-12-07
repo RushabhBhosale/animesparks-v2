@@ -12,6 +12,7 @@ import { ANIME_DISPLAY_TITLES, canonicalFranchiseSlug, FILLER_LANDINGS, NO_FILLE
 import { compactKey } from './normalize.ts';
 import type { RecEntry } from './recommend.ts';
 import { buildSearchKey } from './search.ts';
+import { releaseLabel, splitUpcomingPremieres } from './release-date.ts';
 import type {
   ToolArcListDocument, ToolDailyGameDocument, ToolEpisodeListDocument, ToolFillerListDocument, ToolMangaDocument, ToolMangaMappingDocument,
 } from './types.ts';
@@ -200,12 +201,12 @@ async function loadExtras(english: ArticleCard[]) {
         notice: notice ? { text: notice.text, source: notice.sources[0]?.name, url: notice.sources[0]?.url, date: notice.date } : undefined,
       };
     });
-  const horizon = now + 120 * 86400000;
-  const premieres: PremiereEntry[] = base.anime
-    .filter(item => item.status === 'upcoming' && item.airedFrom && Date.parse(item.airedFrom) >= now - 86400000 && Date.parse(item.airedFrom) <= horizon && ['tv', 'ona', 'movie'].includes(item.format))
-    .sort((a, b) => Date.parse(a.airedFrom!) - Date.parse(b.airedFrom!))
-    .slice(0, 60)
-    .map(item => ({ s: item.slug, t: item.title, p: item.images?.posterSmall || item.images?.poster, date: item.airedFrom!.slice(0, 10), f: item.format, r: item.popularity || undefined }));
+  const { dated, announced } = splitUpcomingPremieres(base.anime, now);
+  const premiereCard = (item: AnimeSnapshot) => ({ s: item.slug, t: item.title, p: item.images?.posterSmall || item.images?.poster, f: item.format, r: item.popularity || undefined });
+  const premieres: PremiereEntry[] = dated.map(({ item, date }) => ({ ...premiereCard(item), date }));
+  const announcedPremieres = announced.map(({ item, release }) => ({
+    ...premiereCard(item), label: releaseLabel(release), source: release.precision === 'season' ? release.source : undefined,
+  }));
 
   // ── Daily game (answers lightly encoded so they are not plain text) ──────
   const games = raw.games.map(game => {
@@ -216,7 +217,7 @@ async function loadExtras(english: ArticleCard[]) {
 
   const fillerIndex = filler.map(view => ({ s: view.slug, t: view.title, k: buildSearchKey([view.title, view.titleRomaji]), p: base.bySlug.get(view.slug)?.images?.posterSmall, r: view.popularity || undefined, n: view.summary.skippable }));
   console.log(`[tools] extras: ${filler.length} filler lists (${filler.filter(view => view.indexable).length} indexable), ${Object.keys(source).length} source entries, ${recIndex.length} rec entries, ${calendar.length} airing, ${games.length} daily puzzles`);
-  return { filler, fillerIndex, fillerSkip, source, recIndex, recGenres, calendar, premieres, games, verifiedArcCount: verifiedArcs.size, verifiedMappingCount: verifiedMappings.size, verifiedFillerCount: verifiedFiller.size };
+  return { filler, fillerIndex, fillerSkip, source, recIndex, recGenres, calendar, premieres, announcedPremieres, games, verifiedArcCount: verifiedArcs.size, verifiedMappingCount: verifiedMappings.size, verifiedFillerCount: verifiedFiller.size };
 }
 
 declare const Buffer: { from(value: string, encoding: string): { toString(encoding: string): string } };

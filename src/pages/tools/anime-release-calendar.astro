@@ -6,7 +6,7 @@ import { WEEKDAYS, weekdayIndex } from '../../lib/tools/schedule';
 
 export const prerender = true;
 const { english } = await getBuildData();
-const { calendar, premieres } = await getToolsExtras(english);
+const { calendar, premieres, announcedPremieres } = await getToolsExtras(english);
 const capitalize = (value: string) => value[0].toUpperCase() + value.slice(1);
 // Crawlable fallback grouped by the Japanese broadcast day.
 const byJstDay = [1, 2, 3, 4, 5, 6, 0].map(day => ({
@@ -27,7 +27,7 @@ const faq = [
   description="Weekly anime airing schedule with Japanese broadcast times converted to your timezone, live countdowns, and a personal schedule of the shows you follow."
   name="Anime Release Calendar" crumb="Release Calendar" kicker="Track" heading="Anime Release Calendar"
   deck="Every currently airing anime by weekday, with Japanese broadcast times shown in your timezone and a countdown to the next slot. Follow shows to build your own schedule."
-  facts={[[String(calendar.length), 'airing shows'], [String(premieres.length), 'upcoming premieres']]}
+  facts={[[String(calendar.length), 'airing shows'], [String(premieres.length), 'premieres with dates']]}
   faq={faq} credit="Broadcast schedules"
 >
   <div data-calendar>
@@ -62,9 +62,18 @@ const faq = [
     {premieres.length > 0 && (
       <section class="tool-section" aria-labelledby="premieres-title">
         <h2 id="premieres-title">Premiering soon</h2>
-        <p class="tool-hero__deck" style="margin-bottom: var(--sp-4)">Premiere dates as listed on MyAnimeList (Japan dates). Dates can change before broadcast.</p>
+        <p class="tool-hero__deck" style="margin-bottom: var(--sp-4)">Premieres with a known day, shown in Japan time. Dates can change before broadcast.</p>
         <ul class="mini-list" style="list-style:none;margin:0;padding:0" data-premieres>
           {premieres.map(show => <li class="mini-card" data-slug={show.s}>{show.p ? <img src={show.p} alt="" width="46" height="64" loading="lazy" decoding="async" referrerpolicy="no-referrer" /> : <span class="mini-card__thumb"></span>}<div><strong>{show.t}</strong><span>{new Date(`${show.date}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })} · {show.f.toUpperCase()}</span></div></li>)}
+        </ul>
+      </section>
+    )}
+    {announcedPremieres.length > 0 && (
+      <section class="tool-section" aria-labelledby="announced-title">
+        <h2 id="announced-title">Announced, exact date pending</h2>
+        <p class="tool-hero__deck" style="margin-bottom: var(--sp-4)">These titles have a release window, but no announced day.</p>
+        <ul class="mini-list" style="list-style:none;margin:0;padding:0" data-announced-premieres>
+          {announcedPremieres.map(show => <li class="mini-card" data-slug={show.s}>{show.p ? <img src={show.p} alt="" width="46" height="64" loading="lazy" decoding="async" referrerpolicy="no-referrer" /> : <span class="mini-card__thumb"></span>}<div><strong>{show.t}</strong><span>{show.source ? <a href={show.source}>{show.label}</a> : show.label} · {show.f.toUpperCase()}</span></div></li>)}
         </ul>
       </section>
     )}

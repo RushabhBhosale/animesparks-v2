@@ -11,6 +11,7 @@ import { getToolsExtras } from '../../../../lib/tools/build-extras';
 import { ARC_LANDINGS, MOVIE_LANDINGS, fitTitle } from '../../../../lib/tools/landings';
 import { hasMoviePage, movieTimeline } from '../../../../lib/tools/movies';
 import { formatDuration } from '../../../../lib/tools/normalize';
+import { releaseDay, releaseLabel } from '../../../../lib/tools/release-date';
 
 export const prerender = true;
 export async function getStaticPaths() {
@@ -58,7 +59,7 @@ const jsonLd = [{
   itemListOrder: 'https://schema.org/ItemListOrderAscending',
   itemListElement: movies.map((movie, index) => ({
     '@type': 'ListItem', position: index + 1,
-    item: { '@type': 'Movie', name: movie.title, ...(movie.airedFrom ? { datePublished: movie.airedFrom.slice(0, 10) } : {}), ...(movie.sourceUrl ? { sameAs: movie.sourceUrl } : {}) },
+    item: { '@type': 'Movie', name: movie.title, ...(releaseDay(movie.releaseDate) ? { datePublished: releaseDay(movie.releaseDate) } : {}), ...(movie.sourceUrl ? { sameAs: movie.sourceUrl } : {}) },
   })),
 }];
 // The eight closest guides by popularity, so each page links to a different set rather than the same list of every guide.
@@ -99,16 +100,16 @@ const otherGuides = movieGuides.slice(from, from + 9).filter(item => item.slug !
                 {movie.sourceUrl ? <a href={movie.sourceUrl} rel="nofollow noopener" target="_blank"><strong>{movie.title}</strong></a> : <strong>{movie.title}</strong>}
                 {movie.role === 'main' && <> <span class="type-badge" data-type="manga-canon">Main story</span></>}
               </td>
-              <td>{movie.airedFrom ? new Date(movie.airedFrom).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : movie.year || 'TBA'}{movie.status === 'upcoming' && ' (upcoming)'}</td>
+              <td>{movie.releaseDate?.precision === 'season' && movie.releaseDate.source ? <a href={movie.releaseDate.source}>{releaseLabel(movie.releaseDate)}</a> : releaseLabel(movie.releaseDate)}{movie.status === 'upcoming' && ' (upcoming)'}</td>
               <td>{movie.durationMinutes ? `${Math.round(movie.durationMinutes)} min` : '—'}</td>
               <td>{movie.score ? movie.score.toFixed(2) : '—'}</td>
-              <td>{movie.during ? movie.during.title : '—'}</td>
+              <td>{movie.status !== 'upcoming' && movie.during ? movie.during.title : '—'}</td>
             </tr>
           ))}
         </tbody>
       </table>
     </div>
-    <p class="order-sources">Release dates, runtimes and story links come from MyAnimeList. “Came out during” is the latest TV series that had premiered by the movie’s release; watch that series first. “Main story” movies are linked into the storyline as sequels or prequels.</p>
+    <p class="order-sources">Release dates, runtimes and story links come from MyAnimeList unless a linked official announcement gives a more specific release window. “Came out during” is the latest TV series that had premiered by the movie’s release; watch that series first. “Main story” movies are linked into the storyline as sequels or prequels.</p>
   </section>
 
   <ToolInsights id="movie-numbers-title" heading={`${name} movies by the numbers`} insights={insights} />
