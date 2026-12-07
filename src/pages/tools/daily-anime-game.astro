@@ -104,7 +104,7 @@ const faq = [
   const today = utcDateKey(Date.now());
   const decode = (value: string): Answer => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(value), char => char.charCodeAt(0))));
   const scheduled = puzzles.find(item => item.date === today);
-  const puzzle = scheduled ? { clues: scheduled.clues, answer: decode(scheduled.a) } : backupPuzzleForDate(today);
+  const puzzle: { clues: string[]; answer: Answer } | null = scheduled ? { clues: scheduled.clues, answer: decode(scheduled.a) } : backupPuzzleForDate(today);
   const $ = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
   const number = puzzleNumber(today);
   let stats = readLocal<GameStats>('daily:stats', emptyStats());
