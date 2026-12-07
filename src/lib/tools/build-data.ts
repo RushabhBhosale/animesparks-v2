@@ -8,6 +8,7 @@ import { isPublishable } from './curated.ts';
 import { compareRelease, sumWatchTime, watchableTime } from './franchise.ts';
 import { compactKey } from './normalize.ts';
 import { buildSearchKey } from './search.ts';
+import { resolveReleaseDate, type ReleaseDate } from './release-date.ts';
 import { canonicalFranchiseSlug, FRANCHISE_TITLES } from './landings.ts';
 import type { AnimeIndexEntry, FranchiseIndexEntry, FranchiseRole, ToolAnimeDocument, ToolFranchiseDocument, ToolWatchOrderDocument, WatchOrderKind } from './types.ts';
 
@@ -23,6 +24,7 @@ export interface FranchiseEntryView {
   status: ToolAnimeDocument['status'];
   year: number | null;
   airedFrom: string | null;
+  releaseDate?: ReleaseDate;
   episodes: number | null;
   episodesAired: number | null;
   durationMinutes: number | null;
@@ -57,7 +59,7 @@ export interface FranchiseView {
   titleKeys: Set<string>;
 }
 
-export type AnimeSnapshot = Pick<ToolAnimeDocument, 'slug' | 'title' | 'titleEnglish' | 'titleRomaji' | 'synonyms' | 'format' | 'status' | 'episodes' | 'episodesAired' | 'durationMinutes' | 'airedFrom' | 'year' | 'images' | 'popularity' | 'franchiseSlug' | 'legacy' | 'provenance' | 'genres' | 'externalIds'
+export type AnimeSnapshot = Pick<ToolAnimeDocument, 'slug' | 'title' | 'titleEnglish' | 'titleRomaji' | 'synonyms' | 'format' | 'status' | 'episodes' | 'episodesAired' | 'durationMinutes' | 'airedFrom' | 'releaseDate' | 'year' | 'images' | 'popularity' | 'franchiseSlug' | 'legacy' | 'provenance' | 'genres' | 'externalIds'
   | 'themes' | 'demographics' | 'studios' | 'score' | 'sourceWorks' | 'season' | 'broadcast' | 'sourceMaterial' | 'ageRating'> & { recommendations?: Array<{ mal: number; votes: number }> };
 
 async function loadToolsData() {
@@ -67,7 +69,7 @@ async function loadToolsData() {
     const [anime, franchises, orders, lastRun] = await Promise.all([
       db.collection<ToolAnimeDocument>('toolAnime').find({}, { projection: {
         _id: 0, slug: 1, title: 1, titleEnglish: 1, titleRomaji: 1, synonyms: 1, format: 1, status: 1, episodes: 1, episodesAired: 1,
-        durationMinutes: 1, airedFrom: 1, year: 1, images: 1, popularity: 1, franchiseSlug: 1, legacy: 1, provenance: 1, genres: 1, externalIds: 1,
+        durationMinutes: 1, airedFrom: 1, releaseDate: 1, year: 1, images: 1, popularity: 1, franchiseSlug: 1, legacy: 1, provenance: 1, genres: 1, externalIds: 1,
         themes: 1, demographics: 1, studios: 1, score: 1, sourceWorks: 1, season: 1, broadcast: 1, sourceMaterial: 1, ageRating: 1, recommendations: 1,
       } }).toArray() as Promise<AnimeSnapshot[]>,
       db.collection<ToolFranchiseDocument & { active?: boolean }>('toolFranchises').find({ active: true }, { projection: { _id: 0 } }).toArray(),
@@ -80,7 +82,7 @@ async function loadToolsData() {
       const time = watchableTime(item);
       return {
         slug: item.slug, title: item.title, titleRomaji: item.titleRomaji !== item.title ? item.titleRomaji : undefined,
-        format: item.format, status: item.status, year: item.year, airedFrom: item.airedFrom,
+        format: item.format, status: item.status, year: item.year, airedFrom: item.airedFrom, releaseDate: resolveReleaseDate(item),
         episodes: item.episodes, episodesAired: item.episodesAired ?? null, durationMinutes: item.durationMinutes,
         watchEpisodes: time.episodes, watchMinutes: time.minutes,
         poster: item.images?.poster || item.images?.posterSmall, sourceUrl: item.provenance?.sourceUrl, role,

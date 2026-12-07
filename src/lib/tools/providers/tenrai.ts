@@ -6,6 +6,7 @@
 // 429 responses carry Retry-After; persistent overuse returns 403.
 
 import { parseDurationMinutes } from '../normalize.ts';
+import { providerReleaseDate } from '../release-date.ts';
 import type { AnimeFormat, AnimeRelationRef, AnimeStatus, EpisodeFlag, MangaStatus, ProviderAnime, RelationKind, ToolMangaDocument } from '../types.ts';
 
 export const TENRAI_BASE_URL = 'https://api.tenrai.org/v1';
@@ -192,7 +193,7 @@ export interface JikanAnime {
   episodes?: number | null;
   status?: string | null;
   airing?: boolean;
-  aired?: { from?: string | null; to?: string | null };
+  aired?: { from?: string | null; to?: string | null; prop?: { from?: { day?: number | null; month?: number | null; year?: number | null } } };
   duration?: string | null;
   rating?: string | null;
   score?: number | null;
@@ -256,6 +257,7 @@ export function mapJikanAnime(raw: JikanAnime, fetchedAt: string): ProviderAnime
     durationMinutes: parseDurationMinutes(raw.duration),
     airedFrom: isoOrNull(raw.aired?.from),
     airedTo: isoOrNull(raw.aired?.to),
+    releaseDate: providerReleaseDate(raw.aired, raw.year) ?? null,
     season: raw.season || undefined,
     year: raw.year || (raw.aired?.from ? new Date(raw.aired.from).getUTCFullYear() : null) || null,
     sourceMaterial: raw.source || undefined,
