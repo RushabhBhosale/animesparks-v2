@@ -1,0 +1,29 @@
+---
+import { weekendPicksSubscribeUrl } from '../lib/editorial/newsletter';
+
+interface Props {
+  placement: 'homepage' | 'weekly-top-ten';
+}
+
+const { placement } = Astro.props;
+const heading = `weekend-picks-${placement}`;
+const subscribeUrl = weekendPicksSubscribeUrl(import.meta.env.PUBLIC_WEEKEND_PICKS_URL || 'https://animesparksblog.substack.com/subscribe');
+---
+{subscribeUrl && (
+  <aside class="weekend-signup side-panel" aria-labelledby={heading}>
+    <div>
+      <p class="kicker">AnimeSparks Weekend Picks</p>
+      <h2 id={heading}>Three anime worth watching this weekend.</h2>
+      <p>One new release, one short binge, and one overlooked pick. In your inbox every Friday.</p>
+    </div>
+    <a class="weekend-signup__link" href={subscribeUrl}>Subscribe free <span aria-hidden="true">↗</span></a>
+  </aside>
+)}
+<style>
+  .weekend-signup { display:flex; align-items:center; justify-content:space-between; gap:1rem 2rem; }
+  .weekend-signup h2 { margin:.35rem 0; font-size:clamp(1.15rem, 3vw, 1.65rem); line-height:1.25; }
+  .weekend-signup p:not(.kicker) { margin:0; }
+  .weekend-signup__link { display:inline-flex; align-items:center; gap:.4rem; min-height:44px; padding:.5rem 1rem; border:1px solid currentColor; border-radius:.5rem; font-weight:700; text-decoration:none; white-space:nowrap; }
+  .weekend-signup__link:is(:hover,:focus-visible) { text-decoration:underline; }
+  @media (max-width:600px) { .weekend-signup { flex-direction:column; align-items:flex-start; } }
+</style>
