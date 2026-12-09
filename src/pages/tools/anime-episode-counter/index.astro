@@ -1,0 +1,54 @@
+---
+import ToolPage from '../../../components/tools/ToolPage.astro';
+import { EPISODE_COUNTER_PATH, episodeCountHref, EPISODE_PILOT, makeEpisodeCount } from '../../../lib/tools/episode-count';
+import { getToolsBuildData } from '../../../lib/tools/build-data';
+export const prerender = true;
+const { bySlug, franchises } = await getToolsBuildData();
+const supported = new Set(franchises.map(item => item.slug));
+const counts = EPISODE_PILOT.filter(pilot => pilot.standalone || supported.has(pilot.slug))
+  .map(pilot => makeEpisodeCount(pilot, bySlug.get(pilot.slug)));
+const faq = [
+  { question: 'Does the counter include anime movies and specials?', answer: 'No. The count is for the TV runs named on the page. Use the watch-order guide to see where movies, OVAs and specials fit.' },
+  { question: 'Are announced episodes included?', answer: 'No. For ongoing anime, we show the most recent verified count of released episodes, even if a longer run has been announced.' },
+  { question: 'Why can different platforms show different season counts?', answer: 'Platforms may group the same episodes into different seasons. We identify each run or arc and state what the number includes.' },
+];
+---
+<ToolPage showCatalogCredit={false} toolSlug="anime-episode-counter" path={EPISODE_COUNTER_PATH} title="Anime Episode Counter: Episodes Aired, Seasons & Watch Time" socialTitle="Anime Episode Counter" description="Find out how many episodes an anime has, which TV runs are included, and how long it takes to watch. Counts distinguish ongoing shows from completed runs." name="Anime Episode Counter" crumb="Episode Counter" kicker="Episode Counter" heading="How many episodes does your anime have?" deck="Find the aired episode count, the TV runs it includes, and an estimate of how long it takes to watch." faq={faq}>
+  <div class="episode-directory">
+    <label for="episode-search">Find an anime</label>
+    <input id="episode-search" type="search" placeholder="Try Bleach, One Piece or Naruto" autocomplete="off" aria-controls="episode-results" />
+    <p id="episode-no-results" aria-live="polite" hidden>No matches in the pilot yet. <a href="/tools/anime-watch-order">Check the Watch Order directory</a>.</p>
+    <ul id="episode-results">
+      {counts.map(item => <li data-episode-match={[item.name, ...(item.aliases || []), ...item.runs.map(run => run.name)].join(' ').toLowerCase()}>
+        <a href={episodeCountHref(item)}><span><strong>{item.name}</strong><small>{item.titleScope}</small></span><span>{item.episodes.toLocaleString('en-US')} episodes</span></a>
+      </li>)}
+    </ul>
+  </div>
+  <section slot="guide" aria-labelledby="episode-scope"><h2 id="episode-scope">What these episode counts include</h2><p>Every entry names the series or TV runs being counted. Broadcast specials, duplicate recaps, movies, and alternate adaptations are excluded unless explicitly stated. The watch-time estimate uses typical episode runtimes, so longer premieres and finales can make the actual time differ.</p><p>Looking for what to skip rather than what’s been released? Use the <a href="/tools/anime-filler-checker">Filler Checker</a>. For film and TV viewing sequence, use the <a href="/tools/anime-watch-order">Watch Order guide</a>.</p></section>
+</ToolPage>
+<script>
+  const input = document.querySelector<HTMLInputElement>('#episode-search');
+  const rows = [...document.querySelectorAll<HTMLElement>('[data-episode-match]')];
+  const noResults = document.getElementById('episode-no-results');
+  input?.addEventListener('input', () => {
+    const tokens = input.value.toLowerCase().trim().split(/\s+/);
+    let matched = false;
+    for (const row of rows) {
+      const visible = tokens.every(token => (row.dataset.episodeMatch || '').includes(token));
+      row.hidden = !visible;
+      matched ||= visible;
+    }
+    if (noResults) noResults.hidden = matched;
+  });
+</script>
+<style>
+.episode-directory{max-width:52rem}
+.episode-directory label{display:block;font-weight:700;margin-bottom:.45rem}
+.episode-directory input{width:100%;max-width:32rem;padding:.75rem;border:1px solid var(--line,#7777);border-radius:.5rem;color:inherit;background:transparent;font:inherit}
+.episode-directory ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));gap:.65rem}
+.episode-directory li a{display:flex;align-items:center;justify-content:space-between;gap:.5rem 1rem;padding:.75rem .9rem;min-height:3.5rem;border:1px solid var(--line,#7777);border-radius:.65rem}
+.episode-directory li a:hover,.episode-directory li a:focus-visible{border-color:currentColor}
+.episode-directory li a>span:last-child{white-space:nowrap;font-size:.9rem}
+.episode-directory small{display:block}
+[hidden]{display:none!important}
+</style>

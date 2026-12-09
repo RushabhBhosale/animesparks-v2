@@ -1,0 +1,41 @@
+---
+import { EPISODE_COUNTER_PATH, type EpisodeCount } from '../../lib/tools/episode-count';
+import { formatDuration } from '../../lib/tools/normalize';
+interface Props { count: EpisodeCount; hubLink?: boolean; }
+const { count, hubLink = true } = Astro.props;
+const params = new URLSearchParams({ ep: String(count.episodes), min: String(Math.round(count.minutes / count.episodes * 10) / 10), label: `${count.name} (${count.titleScope})` });
+const number = (n: number) => n.toLocaleString('en-US');
+---
+<section id="episode-count" class="episode-count" aria-labelledby="episode-count-title">
+  <header>
+    <div class="episode-count__kicker">Episode Counter</div>
+    <h2 id="episode-count-title">How many episodes does {count.name} have?</h2>
+    <p class="episode-count__summary"><strong>{number(count.episodes)} episodes</strong> <span>{count.titleScope}</span></p>
+    <p class="episode-count__status">{count.status} · About {formatDuration(count.minutes)} to watch</p>
+  </header>
+  <ul class="episode-count__runs" aria-label="Episode breakdown">
+    {count.runs.map(run => <li><span>{run.name}</span><strong>{number(run.aired)} episodes</strong></li>)}
+  </ul>
+  <p>{count.note}</p>
+  <p class="episode-count__credits">Count checked <time datetime={count.checkedDate}>{count.checkedDate}</time>. {count.snapshotAdvanced && <span>New aired count from the shared AnimeSparks catalog. </span>}Sources: {count.runs.map((run, i) => <>{i > 0 && ' · '}<a href={run.source[1]}>{run.source[0]}</a></>)}.</p>
+  <div class="episode-count__links">
+    <a href={`/tools/anime-binge-calculator?${params}`}>Plan your watch time</a>
+    {count.fillerSlug && <a href={`/tools/anime-filler-checker/${count.fillerSlug}`}>See the filler list</a>}
+    {hubLink && <a href={EPISODE_COUNTER_PATH}>Look up another anime</a>}
+  </div>
+</section>
+
+<style>
+.episode-count{scroll-margin-top:6rem;margin:0 0 var(--sp-6);padding:clamp(1rem,3vw,1.75rem);border:1px solid var(--line, #7775);border-radius:1rem;background:var(--surface, transparent)}
+.episode-count h2{margin:.35rem 0 .45rem;font-size:clamp(1.2rem,3vw,1.65rem);line-height:1.2}
+.episode-count p{margin:.6rem 0}
+.episode-count__kicker,.episode-count__status,.episode-count__credits{font-size:.85rem}
+.episode-count__kicker{font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.episode-count__summary{display:flex;align-items:baseline;gap:.3rem .9rem;flex-wrap:wrap}
+.episode-count__summary strong{font-size:clamp(1.45rem,4vw,2.25rem);line-height:1.1}
+.episode-count__runs{display:grid;gap:0;padding:0;margin:.85rem 0;list-style:none}
+.episode-count__runs li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.25rem 1rem;padding:.45rem 0;border-bottom:1px solid var(--line, #7775)}
+.episode-count__links{display:flex;flex-wrap:wrap;gap:.4rem 1rem;font-weight:650;margin-top:.75rem}
+.episode-count a{text-decoration:underline;text-underline-offset:.12em}
+.episode-count a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+</style>

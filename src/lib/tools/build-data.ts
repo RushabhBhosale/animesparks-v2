@@ -4,6 +4,7 @@
 
 import { withDatabaseRetry } from '../content/mongodb';
 import type { ArticleCard } from '../content/types';
+import { EPISODE_CHECKED_DATE } from './episode-count';
 import { isPublishable } from './curated.ts';
 import { compareRelease, sumWatchTime, watchableTime } from './franchise.ts';
 import { compactKey } from './normalize.ts';
@@ -59,7 +60,7 @@ export interface FranchiseView {
   titleKeys: Set<string>;
 }
 
-export type AnimeSnapshot = Pick<ToolAnimeDocument, 'slug' | 'title' | 'titleEnglish' | 'titleRomaji' | 'synonyms' | 'format' | 'status' | 'episodes' | 'episodesAired' | 'durationMinutes' | 'airedFrom' | 'releaseDate' | 'year' | 'images' | 'popularity' | 'franchiseSlug' | 'legacy' | 'provenance' | 'genres' | 'externalIds'
+export type AnimeSnapshot = Pick<ToolAnimeDocument, 'slug' | 'title' | 'titleEnglish' | 'titleRomaji' | 'synonyms' | 'format' | 'status' | 'episodes' | 'episodesAired' | 'episodesAiredCheckedAt' | 'durationMinutes' | 'airedFrom' | 'releaseDate' | 'year' | 'images' | 'popularity' | 'franchiseSlug' | 'legacy' | 'provenance' | 'genres' | 'externalIds'
   | 'themes' | 'demographics' | 'studios' | 'score' | 'sourceWorks' | 'season' | 'broadcast' | 'sourceMaterial' | 'ageRating'> & { recommendations?: Array<{ mal: number; votes: number }> };
 
 async function loadToolsData() {
@@ -68,7 +69,7 @@ async function loadToolsData() {
   return withDatabaseRetry(uri, async db => {
     const [anime, franchises, orders, lastRun] = await Promise.all([
       db.collection<ToolAnimeDocument>('toolAnime').find({}, { projection: {
-        _id: 0, slug: 1, title: 1, titleEnglish: 1, titleRomaji: 1, synonyms: 1, format: 1, status: 1, episodes: 1, episodesAired: 1,
+        _id: 0, slug: 1, title: 1, titleEnglish: 1, titleRomaji: 1, synonyms: 1, format: 1, status: 1, episodes: 1, episodesAired: 1, episodesAiredCheckedAt: 1,
         durationMinutes: 1, airedFrom: 1, releaseDate: 1, year: 1, images: 1, popularity: 1, franchiseSlug: 1, legacy: 1, provenance: 1, genres: 1, externalIds: 1,
         themes: 1, demographics: 1, studios: 1, score: 1, sourceWorks: 1, season: 1, broadcast: 1, sourceMaterial: 1, ageRating: 1, recommendations: 1,
       } }).toArray() as Promise<AnimeSnapshot[]>,
@@ -77,6 +78,16 @@ async function loadToolsData() {
       db.collection('toolSyncRuns').find({ status: { $in: ['success', 'partial'] }, dryRun: { $ne: true } }, { projection: { _id: 0, finishedAt: 1, status: 1 } })
         .sort({ startedAt: -1 }).limit(1).toArray(),
     ]);
+    // The original Japanese broadcaster confirmed the full final Bleach cour
+    // ended at episode 50 (this cour's 10th episode) in October 2026.
+    // Keep older provider snapshots from showing a conflicting season total.
+    const cal = anime.find(item => item.slug === 'bleach-thousand-year-blood-war-the-calamity' && item.format === 'tv');
+    if (cal && (!cal.episodesAiredCheckedAt || cal.episodesAiredCheckedAt < EPISODE_CHECKED_DATE)) {
+      cal.episodes = 10;
+      cal.episodesAired = 10;
+      cal.episodesAiredCheckedAt = EPISODE_CHECKED_DATE;
+      cal.status = 'finished';
+    }
     const bySlug = new Map(anime.map(item => [item.slug, item]));
     const view = (item: AnimeSnapshot, role: FranchiseRole): FranchiseEntryView => {
       const time = watchableTime(item);

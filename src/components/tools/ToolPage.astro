@@ -29,6 +29,7 @@ interface Props {
   related?: ArticleCard[];
   relatedHeading?: string;
   credit?: string;
+  showCatalogCredit?: boolean;
   facts?: Array<[string, string]>;
   robotsNoindex?: boolean;
   parent?: [string, string];
@@ -40,7 +41,7 @@ interface Props {
 }
 const {
   path, title, socialTitle, description, name, crumb, kicker, heading, deck, faq, related = [], relatedHeading, credit, facts,
-  robotsNoindex = false, parent, image = TOOLS_IMAGE, jsonLd = [], application = true, toolSlug,
+  robotsNoindex = false, parent, image = TOOLS_IMAGE, jsonLd = [], application = true, showCatalogCredit = true, toolSlug,
 } = Astro.props;
 const metaDescription = clampDescription(description);
 const crumbs: Array<[string, string?]> = [['Home', '/'], ['Tools', '/tools'], ...(parent ? [parent] : []), [crumb]];
@@ -64,9 +65,9 @@ const structured = [
       <SeriesCharactersLinks path={path} />
       <RelatedTools current={toolSlug} />
       <RelatedReading articles={related} heading={relatedHeading} />
-      <p class="tool-credit">
+      {showCatalogCredit && <p class="tool-credit">
         {credit || 'Anime data'}: <a href="https://myanimelist.net" rel="nofollow noopener" target="_blank">MyAnimeList</a>, provided by the <a href="https://tenrai.org" rel="nofollow noopener" target="_blank">Tenrai API</a> and refreshed daily. AnimeSparks is not affiliated with MyAnimeList or Tenrai.
-      </p>
+      </p>}
     </div>
   </main>
 </SiteLayout>

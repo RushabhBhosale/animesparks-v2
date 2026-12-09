@@ -1,0 +1,20 @@
+---
+import ToolPage from '../../../components/tools/ToolPage.astro';
+import EpisodeCountBlock from '../../../components/tools/EpisodeCountBlock.astro';
+import { EPISODE_COUNTER_PATH, EPISODE_PILOT, makeEpisodeCount, type EpisodeCount } from '../../../lib/tools/episode-count';
+import { getToolsBuildData } from '../../../lib/tools/build-data';
+export const prerender = true;
+export async function getStaticPaths() {
+  const { bySlug } = await getToolsBuildData();
+  return EPISODE_PILOT.filter(pilot => pilot.standalone).map(pilot => ({
+    params: { slug: pilot.slug },
+    props: { count: makeEpisodeCount(pilot, bySlug.get(pilot.slug)), image: bySlug.get(pilot.slug)?.images?.poster },
+  }));
+}
+const { count, image } = Astro.props as { count: EpisodeCount; image?: string };
+const heading = `How Many Episodes Does ${count.name} Have?`;
+const deck = `${count.name} has ${count.episodes} episodes in its original TV run. Movies, remakes, and recap specials are separate.`;
+---
+<ToolPage showCatalogCredit={false} toolSlug="anime-episode-counter" path={`${EPISODE_COUNTER_PATH}/${count.slug}`} title={`${heading} Count & Watch Time`} socialTitle={heading} description={deck} name={heading} crumb={count.name} parent={['Episode Counter', EPISODE_COUNTER_PATH]} kicker="Episode Counter" heading={heading} deck={deck} application={false} image={image} faq={[]}>
+  <EpisodeCountBlock count={count} hubLink={false} />
+</ToolPage>
