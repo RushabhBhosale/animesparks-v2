@@ -28,6 +28,12 @@ export const TOOL_CATEGORIES: Array<{ id: ToolCategory; label: string; blurb: st
 
 export const TOOLS: ToolDefinition[] = [
   {
+    slug: 'anime-episode-counter', name: 'Anime Episode Counter', short: 'Episode Counter',
+    description: 'Verified TV episode counts, released seasons and approximate watch time for popular anime.',
+    category: 'watch-smarter', live: true, glyph: '#', keywords: ['episodes', 'count', 'seasons', 'airing', 'watch time'],
+    related: ['anime-watch-order', 'anime-binge-calculator', 'anime-filler-checker'],
+  },
+  {
     slug: 'anime-binge-calculator', name: 'Anime Binge Calculator', short: 'Binge Calculator',
     description: 'How long it takes to finish any series at your pace, and the date you will be done.',
     category: 'watch-smarter', live: true, glyph: '⏱', keywords: ['time', 'hours', 'how long', 'binge', 'episodes', 'finish'], related: ['anime-watch-order', 'anime-filler-checker', 'anime-watchlist'],

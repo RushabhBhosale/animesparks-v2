@@ -8,6 +8,7 @@ import { getToolsBuildData } from '../lib/tools/build-data';
 import { getToolsExtras } from '../lib/tools/build-extras';
 import { LIVE_TOOLS, toolPath } from '../lib/tools/registry';
 import { ARC_LANDINGS, MANGA_LANDINGS } from '../lib/tools/landings';
+import { EPISODE_PILOT, episodeCountHref } from '../lib/tools/episode-count';
 import { hasMoviePage } from '../lib/tools/movies';
 import { getRecLandingPages } from '../lib/tools/rec-landings';
 import { characterPath, getRegistry, hubPath } from '../lib/characters/registry';
@@ -40,6 +41,7 @@ export const GET: APIRoute = async () => {
       url: `${SITE}/tools/anime-arc-explorer/${landing.slug}`,
       modified: xmlDate(landing.entries.map(slug => toolExtras.source[slug]?.arcs?.verifiedAt || '').sort().at(-1)),
     })),
+    ...EPISODE_PILOT.filter(pilot => pilot.standalone).map(pilot => ({ url: `${SITE}${episodeCountHref(pilot)}` })),
     // Every generated franchise page has a crawlable release-order guide.
     ...tools.franchises.filter(franchise => franchise.indexable).map(franchise => ({
       url: `${SITE}/tools/anime-watch-order/${franchise.slug}`,

@@ -2,6 +2,8 @@
 import SiteLayout from '../../../layouts/SiteLayout.astro';
 import '../../../styles/tools.css';
 import AdUnit from '../../../components/AdUnit.astro';
+import EpisodeCountBlock from '../../../components/tools/EpisodeCountBlock.astro';
+import { EPISODE_PILOT, makeEpisodeCount } from '../../../lib/tools/episode-count';
 import ToolHero from '../../../components/tools/ToolHero.astro';
 import RelatedReading from '../../../components/tools/RelatedReading.astro';
 import RelatedTools from '../../../components/tools/RelatedTools.astro';
@@ -44,6 +46,8 @@ const arcLanding = ARC_LANDINGS.find(landing => franchise.releaseOrder.some(entr
 const likePage = (await getRecLandingPages(english)).map(page => page.landing).find(landing => franchise.releaseOrder.some(entry => entry.slug === landing.anime));
 // Neighbours by popularity, so every franchise links to (and from) related ones.
 const { franchises: allFranchises, bySlug } = await getToolsBuildData();
+const episodePilot = EPISODE_PILOT.find(item => !item.standalone && item.slug === franchise.slug);
+const episodeCount = episodePilot ? makeEpisodeCount(episodePilot, bySlug.get(franchise.slug)) : null;
 const indexedFranchises = allFranchises.filter(item => item.indexable);
 const position = indexedFranchises.findIndex(item => item.slug === franchise.slug);
 const start = Math.max(0, Math.min((position < 0 ? 0 : position) - 4, indexedFranchises.length - 9));
@@ -113,6 +117,7 @@ const missingKinds = ['chronological', 'beginner'].filter(kind => !franchise.cur
     <div class="shell tool-main">
       <div class="tool-layout">
         <div data-franchise={franchise.slug}>
+          {episodeCount && <EpisodeCountBlock count={episodeCount} />}
           <h2 class="sr-only">{franchise.title} viewing order</h2>
           <section aria-labelledby="main-route-title" style="margin-bottom: var(--sp-6)">
             <h2 id="main-route-title" class="tool-legend" style="display:block;margin:0 0 var(--sp-3)">Main story in release order</h2>
