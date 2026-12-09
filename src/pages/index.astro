@@ -1,4 +1,5 @@
 ---
+import WeekendPicksSignup from '../components/WeekendPicksSignup.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { Image } from 'astro:assets';
 import Card from '../components/Card.astro';
@@ -96,6 +97,7 @@ const heroDimensions = await resolveImageDimensions(featured?.mainImage);
       )}
 
       <WeeklyAnimeTeaser />
+      <WeekendPicksSignup placement="homepage" />
 
       <!-- Characters and family trees -->
       <HomeCharacters />

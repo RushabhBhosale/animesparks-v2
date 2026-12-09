@@ -1,4 +1,5 @@
 ---
+import WeekendPicksSignup from '../components/WeekendPicksSignup.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { SITE, homeImage } from '../lib/content/seo';
 import { weeklyAnimeEdition as edition, weeklyAnimePath, weeklyAnimePicks as picks, weekendGuidePath } from '../lib/editorial/weekly-anime';
@@ -90,6 +91,7 @@ const jsonLd = [{
       <p>These are editorial picks, not popularity scores or a streaming chart. We mix newer finds with older shows worth making time for. Streaming availability may differ by country. Bookmark this page for the Friday refresh, or use the longer weekend guide to choose by runtime.</p>
       <a class="section-header__link" href={weekendGuidePath}>Browse the weekend binge guide <span aria-hidden="true">↗</span></a>
     </aside>
+    <WeekendPicksSignup placement="weekly-top-ten" />
   </main>
 </SiteLayout>
 
