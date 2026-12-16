@@ -269,6 +269,13 @@ const heroDimensions = await resolveImageDimensions(featured?.mainImage);
         </section>
       )}
     </div>
+      {(['left', 'right'] as const).map(side => (
+        <aside class:list={['home-sponsor-float', `home-sponsor-float--${side}`]} aria-label={`${side} sponsorship spot`} data-home-sponsor-float={side} hidden>
+          <button type="button" class="home-sponsor-float__close" data-home-sponsor-dismiss aria-label={`Dismiss ${side} sponsor spot`}>×</button>
+          <span class="home-sponsor-float__label">Sponsor spot</span>
+          <a href="/advertise#inquiry">Inquire</a>
+        </aside>
+      ))}
   </main>
 </SiteLayout>
 
@@ -362,6 +369,20 @@ const heroDimensions = await resolveImageDimensions(featured?.mainImage);
   }
 
   void refreshGoogleAnalyticsRankings();
+
+  for (const spot of document.querySelectorAll<HTMLElement>('[data-home-sponsor-float]')) {
+    const key = `animeSparksSponsorDismissed:${spot.dataset.homeSponsorFloat}`;
+    let dismissed = false;
+    try { dismissed = sessionStorage.getItem(key) === '1'; } catch { /* Dismiss still works for the current page. */ }
+    if (!dismissed) spot.hidden = false;
+    const close = spot.querySelector<HTMLButtonElement>('[data-home-sponsor-dismiss]');
+    close?.addEventListener('click', () => {
+      spot.hidden = true;
+      try { sessionStorage.setItem(key, '1'); } catch { /* No storage dependency. */ }
+      document.querySelector<HTMLAnchorElement>('#homepage-sponsorship a')?.focus({ preventScroll: true });
+    });
+  }
+
 </script>
 
 <style is:global>
@@ -405,5 +426,51 @@ const heroDimensions = await resolveImageDimensions(featured?.mainImage);
       flex-direction: column;
       align-items: flex-start;
     }
+  }
+
+  .home-sponsor-float {
+    display: none;
+  }
+
+  @media (min-width: 1440px) and (min-height: 640px) {
+    .home-sponsor-float:not([hidden]) {
+      display: block;
+      position: fixed;
+      bottom: 5.25rem;
+      z-index: 2;
+      width: clamp(60px, calc((100vw - 1280px) / 2 - 25px), 124px);
+      box-sizing: border-box;
+      padding: 26px 7px 8px;
+      border: 1px solid var(--line, #303444);
+      border-radius: 8px;
+      background: var(--surface, #191c29);
+      color: var(--ink, #ede8e2);
+      text-align: center;
+      font-size: 0.72rem;
+      line-height: 1.25;
+    }
+
+    .home-sponsor-float--left { left: 10px; }
+    .home-sponsor-float--right { right: 10px; }
+
+    .home-sponsor-float__close {
+      position: absolute;
+      inset: 1px 1px auto auto;
+      width: 25px;
+      height: 25px;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      font-size: 1.15rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .home-sponsor-float__close:hover { background: var(--line, #303444); }
+    .home-sponsor-float__close:focus-visible,
+    .home-sponsor-float a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+    .home-sponsor-float a { display: block; margin-top: 4px; color: inherit; text-decoration: underline; }
   }
 </style>
