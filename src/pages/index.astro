@@ -439,7 +439,7 @@ const heroDimensions = await resolveImageDimensions(featured?.mainImage);
       bottom: 5.25rem;
       z-index: 2;
       width: clamp(60px, calc((100vw - 1280px) / 2 - 25px), 124px);
-      min-height: 150px;
+      height: min(80vh, calc(100vh - 8.75rem));
       align-content: center;
       box-sizing: border-box;
       padding: 26px 7px 8px;
