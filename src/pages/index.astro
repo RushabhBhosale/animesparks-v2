@@ -96,6 +96,17 @@ const heroDimensions = await resolveImageDimensions(featured?.mainImage);
         </section>
       )}
 
+      <section class="home-sponsorship" id="homepage-sponsorship" aria-labelledby="homepage-sponsorship-title">
+        <div class="home-sponsorship__copy">
+          <span class="kicker">Advertise with AnimeSparks</span>
+          <h2 id="homepage-sponsorship-title">Homepage sponsorship available</h2>
+          <p>Promote an anime, manga, or gaming project with a clearly labeled feature near the top of this page. General-audience promotions only.</p>
+        </div>
+        <a class="outline-button home-sponsorship__action" href="/advertise#inquiry">
+          Inquire about this spot <span aria-hidden="true">↗</span>
+        </a>
+      </section>
+
       <WeeklyAnimeTeaser />
       <WeekendPicksSignup placement="homepage" />
 
@@ -352,3 +363,47 @@ const heroDimensions = await resolveImageDimensions(featured?.mainImage);
 
   void refreshGoogleAnalyticsRankings();
 </script>
+
+<style>
+  .home-sponsorship {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+    margin-block: 1rem 1.5rem;
+    padding: clamp(1rem, 2.5vw, 1.5rem);
+    border: 1px solid var(--line, #303444);
+    border-inline-start: 3px solid var(--accent, #a995ff);
+    background: var(--surface, #191c29);
+    border-radius: 0.6rem;
+  }
+
+  .home-sponsorship__copy {
+    min-width: 0;
+  }
+
+  .home-sponsorship h2 {
+    margin: 0.35rem 0 0.3rem;
+    font-size: clamp(1.15rem, 2.2vw, 1.55rem);
+    line-height: 1.2;
+  }
+
+  .home-sponsorship p {
+    margin: 0;
+    max-width: 65ch;
+    font-size: 0.925rem;
+    line-height: 1.45;
+  }
+
+  .home-sponsorship__action {
+    flex: 0 0 auto;
+    max-width: 100%;
+  }
+
+  @media (max-width: 640px) {
+    .home-sponsorship {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>
