@@ -55,7 +55,12 @@ const renderSpan = (span: PortableSpan, block: PortableBlock) => {
       const def = block.markDefs?.find(item => item._key === mark);
       if (!def || def._type !== 'link') throw new Error(`Unsupported Portable Text mark: ${mark}`);
       const href = safeHref(def?.href);
-      if (href) html = `<a href="${escapeHtml(href)}"${href.startsWith('http') && !href.startsWith('https://www.animesparks.blog') ? ' rel="noopener noreferrer"' : ''}>${html}</a>`;
+      if (href) {
+        const external = href.startsWith('http') && !href.startsWith('https://www.animesparks.blog');
+        const tokens = 'rel' in def && typeof def.rel === 'string' ? def.rel.toLowerCase().split(/\s+/).filter(value => ['sponsored', 'nofollow', 'ugc'].includes(value)) : [];
+        const rel = [...new Set([...(external ? ['noopener', 'noreferrer'] : []), ...tokens])].join(' ');
+        html = `<a href="${escapeHtml(href)}"${rel ? ` rel="${rel}"` : ''}>${html}</a>`;
+      }
     }
   }
   return html;
